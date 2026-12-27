@@ -1,0 +1,285 @@
+{
+  "id": "coffee",
+  "label": "Coffee",
+  "unit": "coffee",
+  "titleLabel": "Coffee name",
+  "states": [
+    "Open",
+    "Sealed",
+    "Finished"
+  ],
+  "purpose": "Track individual bags of a coffee and record brews against the right bag.",
+  "identity": [
+    "title",
+    "roaster",
+    "origin",
+    "process"
+  ],
+  "reader": "Status prioritizes open then sealed bags. Inspect bags for dates and individual status. ",
+  "guidance": [
+    "Prefer the exact bag label and roaster listing. A repeat purchase of the same coffee adds a bag to the existing item. Ask whether it is open or sealed if unclear. Dates and weight belong to the bag. The shelf state follows the most available bag. Log actual brews only, using the selected bag ID."
+  ],
+  "fields": [
+    {
+      "key": "roaster",
+      "label": "Roaster",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "origin",
+      "label": "Origin",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "process",
+      "label": "Process",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "variety",
+      "label": "Variety",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "roast",
+      "label": "Roast level",
+      "kind": "choice",
+      "options": [
+        "Light",
+        "Medium light",
+        "Medium",
+        "Medium dark",
+        "Dark"
+      ],
+      "source": "research"
+    },
+    {
+      "key": "flavours",
+      "label": "Tasting notes",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "chocolate",
+      "label": "Chocolate (0–5)",
+      "kind": "number",
+      "min": 0,
+      "max": 5,
+      "source": "owner"
+    },
+    {
+      "key": "fruit",
+      "label": "Fruit (0–5)",
+      "kind": "number",
+      "min": 0,
+      "max": 5,
+      "source": "owner"
+    },
+    {
+      "key": "floral",
+      "label": "Floral (0–5)",
+      "kind": "number",
+      "min": 0,
+      "max": 5,
+      "source": "owner"
+    },
+    {
+      "key": "nut",
+      "label": "Nut (0–5)",
+      "kind": "number",
+      "min": 0,
+      "max": 5,
+      "source": "owner"
+    },
+    {
+      "key": "sweetness",
+      "label": "Sweetness (0–5)",
+      "kind": "number",
+      "min": 0,
+      "max": 5,
+      "source": "owner"
+    },
+    {
+      "key": "acidity",
+      "label": "Acidity (0–5)",
+      "kind": "number",
+      "min": 0,
+      "max": 5,
+      "source": "owner"
+    },
+    {
+      "key": "body",
+      "label": "Body (0–5)",
+      "kind": "number",
+      "min": 0,
+      "max": 5,
+      "source": "owner"
+    }
+  ],
+  "activity": {
+    "label": "Brew",
+    "action": "Log brew",
+    "fields": [
+      {
+        "key": "bagId",
+        "label": "Bag",
+        "kind": "bag"
+      },
+      {
+        "key": "method",
+        "label": "Brew method",
+        "kind": "text"
+      },
+      {
+        "key": "dose",
+        "label": "Coffee (g)",
+        "kind": "number",
+        "min": 0.1,
+        "max": 1000,
+        "step": 0.1,
+        "additive": true
+      },
+      {
+        "key": "water",
+        "label": "Water (g)",
+        "kind": "number",
+        "min": 1,
+        "max": 20000,
+        "step": 0.1,
+        "additive": true
+      },
+      {
+        "key": "yield",
+        "label": "Yield (g)",
+        "kind": "number",
+        "min": 1,
+        "max": 20000,
+        "step": 0.1,
+        "additive": true
+      },
+      {
+        "key": "grind",
+        "label": "Grind setting",
+        "kind": "text"
+      },
+      {
+        "key": "temperature",
+        "label": "Water (°C)",
+        "kind": "number",
+        "min": 0,
+        "max": 100,
+        "step": 0.1
+      },
+      {
+        "key": "duration",
+        "label": "Brew time (m:ss)",
+        "kind": "text"
+      }
+    ]
+  },
+  "summary": {
+    "question": "Which flavours, origins and processes recur in these coffees?",
+    "breakdowns": [
+      "noteFamilies",
+      "origin",
+      "roast",
+      "process",
+      "roaster"
+    ],
+    "measures": [
+      "rating"
+    ],
+    "dimensions": [
+      {
+        "key": "noteFamilies",
+        "label": "Tasting note families",
+        "op": "words",
+        "field": "flavours",
+        "labels": [
+          "Chocolate",
+          "Fruit",
+          "Floral",
+          "Nut",
+          "Sweet"
+        ],
+        "codes": [
+          "chocolate,chocolaty,chocolatey,cocoa,cacao,mocha",
+          "fruit*,berr*,*berr*,citrus,orange,lemon,lime,peach,cherr*,apple,pear,plum,mango,grape,apricot,pineapple",
+          "floral,flower,flowers,jasmine,rose,lavender",
+          "nut,nuts,nutty,hazelnut*,almond*,peanut*,pecan*,walnut*",
+          "caramel,honey,sugar,toffee,sweet,molasses"
+        ]
+      }
+    ]
+  },
+  "inventory": {
+    "unit": "bag",
+    "fields": [
+      {
+        "key": "weight",
+        "label": "Bag weight (g)",
+        "kind": "number",
+        "min": 1,
+        "max": 50000,
+        "step": 0.1,
+        "additive": true
+      },
+      {
+        "key": "roasted",
+        "label": "Roasted",
+        "kind": "date"
+      },
+      {
+        "key": "opened",
+        "label": "Opened",
+        "kind": "date"
+      },
+      {
+        "key": "finished",
+        "label": "Finished",
+        "kind": "date"
+      }
+    ],
+    "dates": [
+      "roasted",
+      "opened",
+      "finished"
+    ]
+  },
+  "capabilities": [],
+  "experience": {
+    "layout": "grid",
+    "icon": "Coffee",
+    "artwork": false,
+    "detail": [
+      {
+        "title": "Cup profile",
+        "kind": "radar",
+        "fields": [
+          "chocolate",
+          "fruit",
+          "floral",
+          "nut",
+          "sweetness",
+          "acidity",
+          "body"
+        ]
+      }
+    ],
+    "byline": [
+      "roaster",
+      "origin"
+    ],
+    "summary": "flavours",
+    "groupBy": "origin",
+    "sections": [
+      "Track roast, opening and finish dates for each bag",
+      "Review brew history and recipe measurements"
+    ]
+  },
+  "sample": "{\"title\":\"Example coffee\",\"bag\":{\"status\":\"Sealed\",\"weight\":250}}"
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Keeper</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./vendor/styles.css" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./vendor/ply.global.js"></script>
+    <script type="module" src="./app.js"></script>
+    <link rel="stylesheet" href="./details.css" />
+    <link rel="stylesheet" href="./commander.css" />
+    <link rel="stylesheet" href="./browse.css" />
+    <link rel="stylesheet" href="./runs.css" />
+    <link rel="stylesheet" href="./games.css" />
+  </head>
+  <body class="ply">
+    <div class="shell">
+      <aside id="side">
+        <a class="brand" href="#all"><img src="./mark.svg" width="34" alt="" />Keeper</a>
+        <nav aria-label="Library" id="nav"></nav>
+        <footer>
+          <span>Keeper</span
+          ><button id="refresh" aria-label="Refresh Keeper" title="Refresh Keeper"></button>
+        </footer>
+      </aside>
+      <button id="shade" aria-label="Close menu" hidden></button>
+      <main>
+        <header class="ply-pagehead" data-priority-header>
+          <button id="menu" aria-label="Open menu" aria-controls="side"></button>
+          <div class="ply-header-search" data-ply-header-search>
+            <button
+              type="button"
+              class="ply-btn"
+              data-kind="quiet"
+              data-icon
+              data-search-open
+              aria-label="Search Keeper"
+              aria-controls="searchField"
+              hidden
+            ></button>
+            <div id="searchField" data-search-field>
+              <label class="finder">
+                <span id="glass"></span>
+                <input
+                  type="search"
+                  id="query"
+                  aria-label="Search all collections"
+                  placeholder="Search Keeper…"
+                />
+                <kbd>⌘ K</kbd>
+              </label>
+              <button
+                type="button"
+                class="ply-btn"
+                data-kind="quiet"
+                data-icon
+                data-search-close
+                aria-label="Close search"
+                hidden
+              ></button>
+            </div>
+          </div>
+          <div class="ply-toolbar">
+            <button class="ply-btn" data-kind="accent" id="add"></button>
+            <div data-primary-action id="primaryAction"></div>
+          </div>
+        </header>
+        <div class="scroll" data-ply-scroll tabindex="0">
+          <section id="content">
+            <div id="alert" role="alert"></div>
+            <div id="mast"></div>
+            <div id="results" aria-live="polite">
+              <div class="ply-skeleton" style="height: 180px"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <dialog id="dialog" class="ply-dialog" aria-labelledby="heading"></dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

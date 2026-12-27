@@ -1,0 +1,348 @@
+{
+  "id": "board_games",
+  "label": "Board games",
+  "unit": "game",
+  "titleLabel": "Game name",
+  "states": [
+    "Owned",
+    "Wishlist",
+    "Played",
+    "Previously owned"
+  ],
+  "purpose": "Choose a game for this group, explain the vibe and teach a first turn.",
+  "identity": [
+    "title",
+    "edition"
+  ],
+  "reader": "An expansion has baseGameId. Follow it to the base game, or expansionIds from the base to its expansions. Use id to read a linked game. For recommendations use status Owned and the player, time, age and style filters. Exclude archived items. minMinutes and maxMinutes describe play time, excluding teaching. bestAt, complexity, vibe, bestFor, watchFor and firstPlay are editorial suggestions. Use pitch, mechanics, setup, turn and win to teach a game. sourceUrl is the reference and coverUrl is the cover source. ",
+  "guidance": [
+    "I got a game implies Owned. Ask for the title or a photo if unidentified. Resolve the edition only when alternatives materially change the facts. Check the publisher and rules first. Capture both ends of the play-time range in minutes, excluding teaching.",
+    "Identify base versus expansion. For an expansion find its base in Keeper and supply baseGameId. Never invent a parent record. The reverse link is automatic. Teach setup, turn and win in your own words. Use the actual edition for player counts.",
+    "Find the matching cover and supply artwork alongside fields via keeper__prepare when possible. The agent supplies actual image bytes and HTTPS credit. Keeper does not fetch URLs. Report missing artwork."
+  ],
+  "fields": [
+    {
+      "key": "baseGameId",
+      "label": "Base game",
+      "kind": "parent",
+      "source": "owner"
+    },
+    {
+      "key": "publisher",
+      "label": "Publisher",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "designer",
+      "label": "Designer",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "minPlayers",
+      "label": "Min players",
+      "kind": "number",
+      "min": 1,
+      "max": 1000,
+      "source": "research"
+    },
+    {
+      "key": "maxPlayers",
+      "label": "Max players",
+      "kind": "number",
+      "min": 1,
+      "max": 1000,
+      "source": "research"
+    },
+    {
+      "key": "minutes",
+      "label": "Typical play (min)",
+      "kind": "number",
+      "min": 1,
+      "max": 50000,
+      "source": "owner"
+    },
+    {
+      "key": "edition",
+      "label": "Edition",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "minMinutes",
+      "label": "Shortest play (min)",
+      "kind": "number",
+      "min": 1,
+      "max": 50000,
+      "source": "research"
+    },
+    {
+      "key": "maxMinutes",
+      "label": "Longest play (min)",
+      "kind": "number",
+      "min": 1,
+      "max": 50000,
+      "source": "research"
+    },
+    {
+      "key": "minAge",
+      "label": "Suggested age",
+      "kind": "number",
+      "min": 1,
+      "max": 100,
+      "source": "research"
+    },
+    {
+      "key": "year",
+      "label": "Release year",
+      "kind": "number",
+      "min": 1,
+      "max": 2200,
+      "source": "research"
+    },
+    {
+      "key": "playStyle",
+      "label": "Play style",
+      "kind": "choice",
+      "options": [
+        "Cooperative",
+        "Competitive"
+      ],
+      "source": "research"
+    },
+    {
+      "key": "complexity",
+      "label": "Suggested complexity",
+      "kind": "choice",
+      "options": [
+        "Light",
+        "Moderate",
+        "Heavy"
+      ],
+      "source": "suggest"
+    },
+    {
+      "key": "bestAt",
+      "label": "Suggested group size",
+      "kind": "text",
+      "source": "suggest"
+    },
+    {
+      "key": "vibe",
+      "label": "Vibe",
+      "kind": "text",
+      "source": "suggest"
+    },
+    {
+      "key": "pitch",
+      "label": "What it feels like",
+      "kind": "area",
+      "source": "suggest"
+    },
+    {
+      "key": "bestFor",
+      "label": "Good fit for",
+      "kind": "area",
+      "source": "suggest"
+    },
+    {
+      "key": "watchFor",
+      "label": "Things to know",
+      "kind": "area",
+      "source": "suggest"
+    },
+    {
+      "key": "mechanics",
+      "label": "Mechanics",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "setup",
+      "label": "Set up",
+      "kind": "area",
+      "source": "research"
+    },
+    {
+      "key": "turn",
+      "label": "On your turn",
+      "kind": "area",
+      "source": "research"
+    },
+    {
+      "key": "win",
+      "label": "How to win",
+      "kind": "area",
+      "source": "research"
+    },
+    {
+      "key": "firstPlay",
+      "label": "First play tip",
+      "kind": "area",
+      "source": "suggest"
+    },
+    {
+      "key": "editionNote",
+      "label": "Edition notes",
+      "kind": "area",
+      "source": "suggest"
+    },
+    {
+      "key": "sourceUrl",
+      "label": "Game reference",
+      "kind": "url",
+      "source": "research"
+    },
+    {
+      "key": "rulesUrl",
+      "label": "Further reading",
+      "kind": "url",
+      "source": "research"
+    }
+  ],
+  "activity": {
+    "label": "Board game",
+    "action": "Log play",
+    "fields": [
+      {
+        "key": "players",
+        "label": "Players",
+        "kind": "number",
+        "min": 1,
+        "max": 1000
+      },
+      {
+        "key": "winner",
+        "label": "Winner",
+        "kind": "text"
+      },
+      {
+        "key": "minutes",
+        "label": "Duration (min)",
+        "kind": "number",
+        "min": 1,
+        "max": 50000
+      },
+      {
+        "key": "scores",
+        "label": "Scores",
+        "kind": "text"
+      }
+    ]
+  },
+  "summary": {
+    "question": "Which tables can we accommodate and what styles of game do we have?",
+    "breakdowns": [
+      "gameKind",
+      "playerCounts",
+      "playStyle",
+      "complexity",
+      "mechanics",
+      "playLength"
+    ],
+    "measures": [
+      "maxMinutes",
+      "rating"
+    ],
+    "splitFields": [
+      "mechanics"
+    ],
+    "dimensions": [
+      {
+        "key": "playLength",
+        "label": "Time needed",
+        "op": "bands",
+        "field": "maxMinutes",
+        "thresholds": [
+          31,
+          61,
+          121
+        ],
+        "labels": [
+          "Up to 30 min",
+          "31–60 min",
+          "61–120 min",
+          "Over 120 min"
+        ]
+      }
+    ]
+  },
+  "hierarchy": {
+    "parent": "baseGameId",
+    "children": "expansionIds",
+    "parentLabel": "Base game",
+    "childrenLabel": "Expansions"
+  },
+  "capabilities": [
+    "tableFit"
+  ],
+  "experience": {
+    "layout": "grid",
+    "icon": "Dices",
+    "artwork": true,
+    "photoLabel": "Add box cover",
+    "detail": [],
+    "browse": "table",
+    "card": "guide",
+    "detailView": "guide",
+    "byline": [
+      "publisher"
+    ],
+    "sections": [
+      "Show the cover and the essentials for the group",
+      "Link base and expansions both ways",
+      "Teach setup, turn and win"
+    ],
+    "presented": [
+      "baseGameId",
+      "publisher",
+      "designer",
+      "minPlayers",
+      "maxPlayers",
+      "minutes",
+      "edition",
+      "minMinutes",
+      "maxMinutes",
+      "minAge",
+      "year",
+      "playStyle",
+      "complexity",
+      "bestAt",
+      "vibe",
+      "pitch",
+      "bestFor",
+      "watchFor",
+      "mechanics",
+      "setup",
+      "turn",
+      "win",
+      "firstPlay",
+      "editionNote",
+      "sourceUrl",
+      "rulesUrl"
+    ],
+    "pick": "Pick a game",
+    "pickStatus": "Owned",
+    "rootsOnly": true,
+    "editGroup": {
+      "title": "Game night guide",
+      "fields": [
+        "bestAt",
+        "vibe",
+        "pitch",
+        "bestFor",
+        "watchFor",
+        "mechanics",
+        "setup",
+        "turn",
+        "win",
+        "firstPlay",
+        "editionNote",
+        "sourceUrl",
+        "rulesUrl"
+      ]
+    }
+  },
+  "sample": "{\"title\":\"Example game\",\"status\":\"Owned\",\"gameKind\":\"base\"}"
+}

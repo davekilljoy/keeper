@@ -1,0 +1,16 @@
+data/
+output/
+node_modules/
+.env
+
+*.sqlite*
+.env.*
+.keeper-library/
+domain-backups/
+artwork-inbox/
+*.db
+*.db-wal
+*.db-shm
+*.log
+playwright-report/
+test-results/

@@ -1,0 +1,191 @@
+{
+  "id": "runs",
+  "label": "Strava runs",
+  "unit": "run",
+  "titleLabel": "Run name",
+  "states": [
+    "Run",
+    "Trail run",
+    "Virtual run"
+  ],
+  "stateLabel": "Run type",
+  "purpose": "Compare runs by local date, distance and pace, then add a personal note.",
+  "identity": [
+    "stravaId",
+    "runDate",
+    "title",
+    "distanceKm",
+    "movingSeconds"
+  ],
+  "reader": "Match stravaId when available to avoid double counting. Use runDate (local), km, moving and elapsed seconds, elevation in metres and heart rate in bpm. Pace uses moving time. Optional strava splits and laps use metres and seconds. Missing measures are unknown. ",
+  "guidance": [
+    "Use only a supplied activity or measured facts. Keep local calendar date, km, integer seconds, metres and bpm. Never estimate sensor data or fabricate a Strava ID. Elapsed time must cover moving time. Pace is derived."
+  ],
+  "fields": [
+    {
+      "key": "runDate",
+      "label": "Run date",
+      "kind": "date",
+      "source": "owner",
+      "required": true
+    },
+    {
+      "key": "distanceKm",
+      "label": "Distance (km)",
+      "kind": "number",
+      "min": 0.0001,
+      "max": 5000,
+      "step": 0.0001,
+      "source": "owner",
+      "required": true,
+      "additive": true
+    },
+    {
+      "key": "movingSeconds",
+      "label": "Moving time (m:ss or h:mm:ss)",
+      "kind": "duration",
+      "min": 1,
+      "max": 604800,
+      "source": "owner",
+      "required": true,
+      "additive": true
+    },
+    {
+      "key": "elapsedSeconds",
+      "label": "Elapsed time (m:ss or h:mm:ss)",
+      "kind": "duration",
+      "min": 1,
+      "max": 604800,
+      "source": "owner",
+      "additive": true
+    },
+    {
+      "key": "elevationM",
+      "label": "Elevation gain (m)",
+      "kind": "number",
+      "min": 0,
+      "max": 100000,
+      "step": 0.1,
+      "source": "owner",
+      "additive": true
+    },
+    {
+      "key": "avgHeartRate",
+      "label": "Average heart rate (bpm)",
+      "kind": "number",
+      "min": 1,
+      "max": 300,
+      "step": 0.1,
+      "source": "owner"
+    },
+    {
+      "key": "maxHeartRate",
+      "label": "Max heart rate (bpm)",
+      "kind": "number",
+      "min": 1,
+      "max": 300,
+      "step": 0.1,
+      "source": "owner"
+    },
+    {
+      "key": "shoes",
+      "label": "Shoes",
+      "kind": "text",
+      "source": "owner"
+    },
+    {
+      "key": "stravaId",
+      "label": "Strava activity ID",
+      "kind": "text",
+      "source": "owner"
+    }
+  ],
+  "activity": {
+    "label": "Run note",
+    "action": "Add note",
+    "fields": [
+      {
+        "key": "feeling",
+        "label": "How did it feel?",
+        "kind": "choice",
+        "options": [
+          "Easy",
+          "Steady",
+          "Hard",
+          "All out"
+        ]
+      }
+    ]
+  },
+  "summary": {
+    "question": "How far and how often did we run, and at what pace?",
+    "breakdowns": [
+      "runYear",
+      "distanceBand",
+      "status",
+      "shoes"
+    ],
+    "measures": [
+      "distanceKm",
+      "movingSeconds",
+      "elevationM",
+      "avgHeartRate"
+    ],
+    "dimensions": [
+      {
+        "key": "runYear",
+        "label": "Year",
+        "op": "year",
+        "field": "runDate"
+      },
+      {
+        "key": "distanceBand",
+        "label": "Distance",
+        "op": "bands",
+        "field": "distanceKm",
+        "thresholds": [
+          5,
+          10,
+          21.0975
+        ],
+        "labels": [
+          "Under 5 km",
+          "5 to <10 km",
+          "10 km to <half marathon",
+          "Half marathon or more"
+        ]
+      }
+    ]
+  },
+  "capabilities": [
+    "pace",
+    "stravaSplits"
+  ],
+  "experience": {
+    "layout": "list",
+    "icon": "Footprints",
+    "artwork": false,
+    "detail": [],
+    "browse": "workout",
+    "detailView": "workout",
+    "card": "workout",
+    "groupBy": "shoes",
+    "measure": "distanceKm",
+    "sections": [
+      "Compare distance, time and pace",
+      "Read splits where available"
+    ],
+    "presented": [
+      "runDate",
+      "distanceKm",
+      "movingSeconds",
+      "elapsedSeconds",
+      "elevationM",
+      "avgHeartRate",
+      "maxHeartRate",
+      "shoes",
+      "stravaId"
+    ]
+  },
+  "sample": "{\"title\":\"Example run\",\"status\":\"Run\",\"runDate\":\"2025-01-01\",\"distanceKm\":5,\"movingSeconds\":1500}"
+}

@@ -1,0 +1,116 @@
+.review {
+  max-width: 1120px;
+  margin: auto;
+  padding: 0 clamp(16px, 4vw, 60px) 60px;
+  overflow-wrap: anywhere;
+}
+.reviewHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid var(--ply-line);
+  padding: 20px 0;
+  margin-bottom: 40px;
+}
+.review .brand {
+  font-size: 23px;
+  padding: 0;
+}
+.review .brand img {
+  width: 26px;
+}
+#lifetime {
+  color: var(--ply-muted);
+  text-align: right;
+  font-size: 14px;
+}
+.review h1 {
+  font-size: clamp(32px, 5vw, 54px);
+}
+.review .lead {
+  font-size: 18px;
+  line-height: 1.5;
+  max-width: 60ch;
+  margin-bottom: 24px;
+}
+.review .ply-segments {
+  max-width: 100%;
+  width: fit-content;
+  margin-bottom: 30px;
+}
+.review h2 {
+  font-size: 20px;
+  margin-bottom: 14px;
+}
+#structure {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: clamp(22px, 5vw, 72px);
+}
+.structureFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 13px 0;
+  border-top: 1px solid var(--ply-line);
+}
+.structureFields small {
+  display: block;
+  color: var(--ply-muted);
+  margin-top: 4px;
+  font-size: 13px;
+}
+.structureFields span {
+  font-size: 13px;
+  color: var(--ply-accent);
+}
+.structurePath {
+  border-left: 2px solid var(--ply-line);
+  padding: 0 0 12px 20px;
+  margin-left: 6px;
+  position: relative;
+}
+.structurePath::before {
+  content: "";
+  position: absolute;
+  background: var(--ply-accent);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  left: -6px;
+  top: 6px;
+}
+.structurePath:last-child {
+  border-color: transparent;
+}
+.structurePath p {
+  line-height: 1.5;
+  margin: 6px 0 14px;
+}
+.review pre {
+  white-space: pre-wrap;
+  padding: 18px;
+  background: var(--ply-inset);
+  border-radius: var(--ply-radius);
+}
+#example .fields {
+  margin: 16px 0 26px;
+}
+#example summary {
+  color: var(--ply-accent);
+  cursor: pointer;
+  margin-bottom: 22px;
+}
+@media (max-width: 680px) {
+  #structure {
+    grid-template-columns: 1fr;
+  }
+  .reviewHeader {
+    margin-bottom: 24px;
+  }
+  .review .ply-segments label {
+    padding-inline: 8px;
+  }
+}

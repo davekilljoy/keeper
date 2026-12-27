@@ -1,0 +1,145 @@
+{
+  "id": "movies",
+  "label": "Movie Night",
+  "unit": "movie",
+  "titleLabel": "Movie title",
+  "states": [
+    "Watchlist",
+    "Watched"
+  ],
+  "purpose": "Find a movie, maintain the watchlist and record actual viewings.",
+  "identity": [
+    "title",
+    "year",
+    "plexId"
+  ],
+  "reader": "Use the saved watchlist and viewing records. ",
+  "guidance": [
+    "Disambiguate remakes by release year. Only supply a verified Plex ID. A library match or playback history does not prove a viewing. Use Watchlist for a request to watch later. Logging a real viewing marks the movie Watched. Recorded time and viewing date have different meanings."
+  ],
+  "fields": [
+    {
+      "key": "year",
+      "label": "Release year",
+      "kind": "number",
+      "min": 1880,
+      "max": 2200,
+      "source": "research"
+    },
+    {
+      "key": "plexId",
+      "label": "Plex ID",
+      "kind": "text",
+      "source": "owner"
+    },
+    {
+      "key": "runtime",
+      "label": "Runtime (min)",
+      "kind": "number",
+      "min": 1,
+      "max": 5000,
+      "source": "research",
+      "additive": true
+    },
+    {
+      "key": "classification",
+      "label": "Content rating",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "director",
+      "label": "Director",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "genres",
+      "label": "Genres",
+      "kind": "text",
+      "source": "research"
+    }
+  ],
+  "activity": {
+    "label": "Viewing",
+    "action": "Log viewing",
+    "onLog": "Watched",
+    "fields": [
+      {
+        "key": "reaction",
+        "label": "Reaction",
+        "kind": "text"
+      },
+      {
+        "key": "place",
+        "label": "Where",
+        "kind": "text"
+      }
+    ]
+  },
+  "summary": {
+    "question": "Which eras, genres and running times are represented?",
+    "breakdowns": [
+      "decade",
+      "genres",
+      "classification",
+      "lengthBand",
+      "status"
+    ],
+    "measures": [
+      "runtime",
+      "rating"
+    ],
+    "splitFields": [
+      "genres"
+    ],
+    "dimensions": [
+      {
+        "key": "decade",
+        "label": "Release decade",
+        "op": "decade",
+        "field": "year"
+      },
+      {
+        "key": "lengthBand",
+        "label": "Running time",
+        "op": "bands",
+        "field": "runtime",
+        "thresholds": [
+          90,
+          121
+        ],
+        "labels": [
+          "Under 90 min",
+          "90–120 min",
+          "Over 120 min"
+        ]
+      }
+    ],
+    "showAverage": [
+      "runtime"
+    ]
+  },
+  "capabilities": [
+    "plexLookup"
+  ],
+  "experience": {
+    "layout": "grid",
+    "icon": "Clapperboard",
+    "artwork": false,
+    "detail": [],
+    "byline": [
+      "year",
+      "classification",
+      "runtime"
+    ],
+    "summary": "genres",
+    "measure": "runtime",
+    "sections": [
+      "Search titles and inspect runtime and classification",
+      "Keep the watchlist separate from recorded viewings"
+    ],
+    "groupBy": "status"
+  },
+  "sample": "{\"title\":\"Example film\",\"status\":\"Watchlist\"}"
+}

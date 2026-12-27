@@ -1,0 +1,490 @@
+.shelf.ply-shelf.deckShelf {
+  --ply-shelf-min: 266px;
+  --ply-shelf-gap: 26px;
+}
+
+.deckCard,
+.deckPanel,
+.deckNotes {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.deckCard {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  isolation: isolate;
+}
+.deckCard .ply-image-frame,
+.deckPanel .ply-image-frame {
+  margin: 0;
+}
+.deckCard .ply-artwork,
+.deckPanel .ply-artwork,
+.deckFallback {
+  border-radius: 12px;
+  overflow: hidden;
+}
+.deckFallback {
+  display: grid;
+  place-items: center;
+  background: var(--ply-inset);
+  aspect-ratio: 1.62;
+  font-weight: 630;
+  font-size: 21px;
+  text-align: center;
+  padding: 15px;
+}
+.deckCard .record {
+  height: 100%;
+  border-radius: 12px;
+}
+.deckCard:has(.record:hover) strong {
+  color: var(--ply-accent);
+}
+.deckCard .ply-artwork-actions .heart {
+  position: static;
+}
+.deckCaption {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 1px 4px;
+}
+.deckCaption strong {
+  font-weight: 630;
+  font-size: 21px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  margin: 6px 0 4px;
+}
+.deckLine,
+.mana {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.deckLine {
+  justify-content: space-between;
+  gap: 8px;
+}
+.mana {
+  flex: none;
+}
+.mana .ply-badge:before {
+  content: none;
+}
+.deckPanel .ply-btn {
+  margin-top: 15px;
+}
+.mana .ply-badge {
+  display: grid;
+  place-items: center;
+  height: 20px;
+  width: 20px;
+  border-radius: 50%;
+  padding: 0;
+  font-weight: 670;
+  font-size: 11px;
+}
+.mana [data-colour="W"] {
+  background: #efe7cc;
+  color: #644b13;
+}
+.mana [data-colour="U"] {
+  background: #d8ebff;
+  color: #195685;
+}
+.mana [data-colour="B"] {
+  background: #433c47;
+  color: #fff;
+}
+.mana [data-colour="R"] {
+  background: #f5dcd1;
+  color: #a23b23;
+}
+.mana [data-colour="G"] {
+  background: #d1ebd8;
+  color: #215235;
+}
+.deckLine .ply-overline {
+  font-weight: 650;
+  font-size: 10px;
+  line-height: 1.45;
+  letter-spacing: 0.09em;
+  color: #525f72;
+}
+.deckMeters {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 13px;
+  --ply-meter-label: 75px;
+  --ply-rule-width: 4px;
+  --ply-line: #e4e8ef;
+}
+
+.deckMeters .ply-meter {
+  letter-spacing: 0;
+  gap: 10px;
+}
+.deckMeters .ply-meter span:last-child:after {
+  content: "/5";
+  color: var(--ply-muted);
+}
+.list .deckCard {
+  display: grid;
+  grid-template-columns: 135px minmax(0, 1fr);
+  align-items: center;
+  gap: 18px;
+}
+.list .deckCaption {
+  padding: 0;
+}
+.list .deckCard .deckMeters {
+  display: none;
+}
+.list .deckCard .ply-artwork-actions {
+  top: calc(50% - 17px);
+  right: 0;
+}
+.deckPage {
+  display: grid;
+  grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+  gap: 5%;
+  border-top: 1px solid var(--ply-line);
+  padding-top: 27px;
+}
+.deckPanel .deckLine {
+  margin: 20px 0 6px;
+}
+.deckPanel .ply-btn {
+  display: inline-flex;
+  text-decoration: none;
+}
+.deckNotes h2 {
+  margin: 0;
+}
+.lesson {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 18px;
+  border-top: 1px solid var(--ply-line);
+  padding: 18px 0;
+}
+.lesson h3 {
+  margin: 0;
+  font-weight: 630;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+.lesson p {
+  white-space: pre-line;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ply-fg);
+  margin: 0;
+}
+.lesson .ply-caption {
+  display: block;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.deckList {
+  border-top: 1px solid var(--ply-line);
+  padding-top: 16px;
+}
+.deckList pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 660px) {
+  .deckPage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .list .deckCard {
+    grid-template-columns: 80px minmax(0, 1fr);
+    gap: 9px;
+  }
+  .list .deckCard .deckLine {
+    flex-wrap: wrap;
+  }
+  .list .deckCaption strong {
+    font-size: 18px;
+  }
+  .lesson {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .lesson h3,
+  .lesson .ply-caption {
+    display: inline;
+    margin-right: 8px;
+  }
+}
+.cardRow.ply-filter-bar {
+  gap: 10px;
+  flex-wrap: nowrap;
+  margin-bottom: 20px;
+}
+.cardTools:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.cardRow .ply-input {
+  height: 40px;
+  border-radius: var(--ply-radius);
+  background-color: var(--ply-bg);
+  border: 1px solid var(--ply-line);
+  padding: 0 10px;
+  color: var(--ply-fg);
+  font-weight: 500;
+  font-size: 14px;
+  min-width: 0;
+  width: auto;
+  max-width: 100%;
+}
+.cardRow .deckView {
+  font-weight: 590;
+}
+.cardRow .deckView[data-index="0"] {
+  width: 92px;
+}
+.cardTools input.ply-input {
+  flex: 1;
+  min-width: 0;
+  max-width: 350px;
+}
+.cardTools output {
+  margin-left: auto;
+}
+.typePicker {
+  display: flex;
+  align-items: center;
+  position: relative;
+  flex: none;
+}
+.typePicker svg {
+  display: none;
+}
+.matchInfo:not(:empty) {
+  margin: 0 0 14px;
+}
+.faceGrid {
+  --ply-shelf-min: 178px;
+  --ply-shelf-gap: 20px;
+  row-gap: 23px;
+}
+.face {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+}
+.face .ply-artwork-open {
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+}
+.face .ply-image-frame,
+.readerImage .ply-image-frame {
+  margin: 0;
+}
+.face .ply-art,
+.readerImage .ply-art {
+  border-radius: 4.7%/3.4%;
+  box-shadow:
+    0 1px 3px #161f361c,
+    0 5px 13px #161f3610;
+}
+.face .ply-artwork {
+  transition: transform 0.16s ease;
+}
+.costSymbol {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+  margin-inline: 1px;
+}
+.cardMana .costSymbol {
+  width: 23px;
+  height: 23px;
+}
+.cardReader .oracle {
+  color: var(--ply-fg);
+}
+.face:has(button:focus-visible) .faceLabel {
+  color: var(--ply-accent);
+}
+.faceLabel {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 590;
+}
+.faceLabel small {
+  font-size: 12px;
+  color: var(--ply-muted);
+  font-weight: 500;
+  flex: none;
+}
+.face:has(button:hover) .faceLabel {
+  color: var(--ply-accent);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .face:has(button:hover) .ply-artwork {
+    transform: translateY(-3px);
+  }
+}
+.missingFace {
+  aspect-ratio: 488/680;
+  background: var(--ply-inset);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 10%;
+  font-weight: 600;
+}
+.cardReader {
+  display: grid;
+  grid-template-columns: minmax(0, min(43%, 440px, 46dvh)) minmax(0, 1fr);
+  gap: clamp(26px, 5vw, 85px);
+  align-items: start;
+  padding: clamp(26px, 4vw, 64px) 0;
+}
+.cardReader section {
+  max-width: 55ch;
+  align-self: center;
+}
+.cardReader h1 {
+  font-size: clamp(28px, 3.1vw, 48px);
+  margin-top: 12px;
+}
+.cardReader .cardType {
+  font-size: 16px;
+  color: var(--ply-muted);
+}
+.cardMana {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--ply-accent);
+}
+.oracle {
+  border-block: 1px solid var(--ply-line);
+  padding-block: 20px;
+  white-space: pre-line;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.55;
+}
+.cardReader .ply-caption {
+  margin: 18px 0;
+}
+.cardReader a.ply-btn {
+  display: inline-flex;
+}
+.cardReader .readerImage {
+  min-width: 0;
+}
+.cardReader .ply-zoom-toggle {
+  min-width: 92px;
+}
+.toDeck {
+  min-width: 0;
+  flex-shrink: 1;
+  text-align: left;
+}
+.pageBar .ply-pager {
+  flex-shrink: 0;
+}
+.deckList pre {
+  font-weight: 450;
+  font-size: 15px;
+  line-height: 1.75;
+}
+@media (max-width: 760px) {
+  .cardReader {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .readerImage {
+    width: min(100%, 360px);
+    justify-self: center;
+  }
+  .faceGrid {
+    --ply-shelf-gap: 13px;
+    --ply-shelf-min: 145px;
+  }
+  .cardRow.ply-filter-bar,
+  .cardTools {
+    gap: 7px;
+  }
+  .cardRow .ply-input {
+    font-size: 16px;
+    padding-inline: 8px;
+  }
+  .cardRow .deckView[data-index="0"] {
+    width: 87px;
+    font-size: 14px;
+  }
+  .cardTools input.ply-input {
+    width: 0;
+  }
+  .cardTools input::placeholder {
+    font-size: 13px;
+  }
+  .cardTools output {
+    display: none;
+  }
+  .typePicker {
+    width: 42px;
+    height: 40px;
+    border: 1px solid var(--ply-line);
+    border-radius: 9px;
+    justify-content: center;
+  }
+  .typePicker svg {
+    display: block;
+  }
+  .typePicker select {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+  }
+  .typePicker.inUse {
+    color: var(--ply-accent);
+    background: var(--ply-tint);
+  }
+  .typePicker:focus-within {
+    outline: 2px solid var(--ply-accent);
+  }
+  .faceLabel {
+    display: block;
+    font-size: 12px;
+  }
+  .faceLabel small {
+    display: block;
+  }
+  .pageBar .ply-pager {
+    gap: 5px;
+  }
+  .pageBar .ply-pager button {
+    padding: 5px;
+  }
+}
+@media (max-width: 420px) {
+  .faceGrid.ply-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

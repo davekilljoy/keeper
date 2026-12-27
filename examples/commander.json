@@ -1,0 +1,249 @@
+{
+  "id": "commander",
+  "label": "Commander decks",
+  "unit": "deck",
+  "titleLabel": "Deck name",
+  "states": [
+    "Built",
+    "Building",
+    "Planned",
+    "Retired"
+  ],
+  "purpose": "Pick a deck for a group, learn its game plan and browse individual cards.",
+  "identity": [
+    "title",
+    "commander",
+    "partner"
+  ],
+  "reader": "Guide speed and complexity are out of five and are independent of Commander bracket. Missing decklists are unknown. Reference links do not establish the owner’s card list. ",
+  "guidance": [
+    "Confirm stock versus custom. For confirmed stock decks find the correct published list. Never assign a stock list to a custom deck. Main deck lines use quantity then card name, excluding commander and partner. Check the derived card total. Keep speed and difficulty separate from bracket."
+  ],
+  "fields": [
+    {
+      "key": "commander",
+      "label": "Commander",
+      "kind": "text",
+      "source": "research",
+      "required": true
+    },
+    {
+      "key": "partner",
+      "label": "Partner / background",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "colours",
+      "label": "Colour identity",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "strategy",
+      "label": "Play style",
+      "kind": "text",
+      "source": "suggest"
+    },
+    {
+      "key": "speed",
+      "label": "Speed (1–5)",
+      "kind": "number",
+      "min": 1,
+      "max": 5,
+      "source": "suggest"
+    },
+    {
+      "key": "complexity",
+      "label": "Complexity (1–5)",
+      "kind": "number",
+      "min": 1,
+      "max": 5,
+      "source": "suggest"
+    },
+    {
+      "key": "plan",
+      "label": "Plan",
+      "kind": "area",
+      "source": "suggest"
+    },
+    {
+      "key": "meta",
+      "label": "How to pilot",
+      "kind": "area",
+      "source": "suggest"
+    },
+    {
+      "key": "combo",
+      "label": "Engine / combo",
+      "kind": "area",
+      "source": "suggest"
+    },
+    {
+      "key": "watch",
+      "label": "Watch for",
+      "kind": "area",
+      "source": "suggest"
+    },
+    {
+      "key": "guideSource",
+      "label": "Guide source",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "commanderNote",
+      "label": "Commander selection",
+      "kind": "area",
+      "source": "suggest"
+    },
+    {
+      "key": "reference",
+      "label": "Deck reference URL",
+      "kind": "area",
+      "source": "research"
+    },
+    {
+      "key": "artist",
+      "label": "Art credit",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "bracket",
+      "label": "Bracket",
+      "kind": "number",
+      "min": 1,
+      "max": 5,
+      "source": "owner"
+    },
+    {
+      "key": "decklist",
+      "label": "Main deck · one card per line, excluding commanders",
+      "kind": "deck",
+      "source": "research"
+    }
+  ],
+  "activity": {
+    "label": "Commander game",
+    "action": "Log game",
+    "fields": [
+      {
+        "key": "players",
+        "label": "Players",
+        "kind": "number",
+        "min": 1,
+        "max": 100
+      },
+      {
+        "key": "result",
+        "label": "Result",
+        "kind": "choice",
+        "options": [
+          "Win",
+          "Loss",
+          "Draw"
+        ]
+      },
+      {
+        "key": "turns",
+        "label": "Turns",
+        "kind": "number",
+        "min": 1,
+        "max": 1000,
+        "additive": true
+      },
+      {
+        "key": "opponents",
+        "label": "Opposing decks",
+        "kind": "text"
+      }
+    ]
+  },
+  "summary": {
+    "question": "Which strategies, colours and play styles do these decks cover?",
+    "breakdowns": [
+      "strategy",
+      "colourIdentity",
+      "speed",
+      "complexity",
+      "status"
+    ],
+    "measures": [
+      "speed",
+      "complexity",
+      "bracket",
+      "rating"
+    ],
+    "dimensions": [
+      {
+        "key": "strategy",
+        "label": "Strategies",
+        "op": "tags",
+        "field": "strategy"
+      },
+      {
+        "key": "colourIdentity",
+        "label": "Colours",
+        "op": "codes",
+        "field": "colours",
+        "codes": [
+          "W",
+          "U",
+          "B",
+          "R",
+          "G",
+          "C"
+        ],
+        "labels": [
+          "White",
+          "Blue",
+          "Black",
+          "Red",
+          "Green",
+          "Colourless"
+        ]
+      }
+    ]
+  },
+  "capabilities": [
+    "cardList"
+  ],
+  "experience": {
+    "layout": "grid",
+    "icon": "Layers",
+    "artwork": true,
+    "photoLabel": "Add deck artwork",
+    "detail": [],
+    "browse": "pilot",
+    "card": "deck",
+    "detailView": "deck",
+    "sections": [
+      "Match pilot difficulty and speed",
+      "Read the game plan",
+      "Open cards in the visual decklist"
+    ],
+    "presented": [
+      "commander",
+      "partner",
+      "colours",
+      "strategy",
+      "speed",
+      "complexity",
+      "plan",
+      "meta",
+      "combo",
+      "watch",
+      "guideSource",
+      "commanderNote",
+      "reference",
+      "artist",
+      "bracket",
+      "decklist"
+    ],
+    "pick": "Pick a deck",
+    "pickStatus": "Built",
+    "groupBy": "status"
+  },
+  "sample": "{\"title\":\"Example deck\",\"commander\":\"Example commander\",\"status\":\"Built\"}"
+}

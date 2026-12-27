@@ -1,0 +1,234 @@
+{
+  "id": "scotch",
+  "label": "Scotch",
+  "unit": "whisky",
+  "plural": "whiskies",
+  "titleLabel": "Whisky name",
+  "states": [
+    "Owned",
+    "Tried",
+    "Finished"
+  ],
+  "purpose": "Choose a bottle by style or taste, view a radar chart and record a tasting.",
+  "identity": [
+    "title",
+    "age",
+    "abv",
+    "cask"
+  ],
+  "reader": "Use status Owned for the shelf. Combine type, origin, cask and tasting filters. flavourScores are saved tasting estimates (0–4), null if unavailable. predominantFlavours includes all tied strongest positive flavours except Body. Smoke is sensory, separate from peat. bottleReference is for bottle facts, reference for tasting notes. ",
+  "guidance": [
+    "Includes world whiskies. Verify the specific expression and batch, with separate references for bottle facts and tasting notes. Personal ratings and ownership require user evidence.",
+    "Only provide a full supported tasting vector. Use all twelve named scores, 0–4. Zero means absent. Never turn missing data into zero. Body and peat are distinct from smoky taste. Predominant flavours include all tied highest positive notes except Body."
+  ],
+  "fields": [
+    {
+      "key": "whiskyType",
+      "label": "Whisky type",
+      "kind": "choice",
+      "options": [
+        "Single malt",
+        "Blended whisky",
+        "Blended malt",
+        "Grain whisky",
+        "Single pot still",
+        "Rye",
+        "Bourbon",
+        "Other"
+      ],
+      "source": "research"
+    },
+    {
+      "key": "country",
+      "label": "Country",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "distillery",
+      "label": "Distillery",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "region",
+      "label": "Region",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "age",
+      "label": "Age (years)",
+      "kind": "number",
+      "min": 0,
+      "max": 150,
+      "source": "research"
+    },
+    {
+      "key": "abv",
+      "label": "ABV (%)",
+      "kind": "number",
+      "min": 0,
+      "max": 100,
+      "step": 0.1,
+      "source": "research"
+    },
+    {
+      "key": "cask",
+      "label": "Cask",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "peat",
+      "label": "Peat",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "nose",
+      "label": "Nose",
+      "kind": "area",
+      "source": "research"
+    },
+    {
+      "key": "palate",
+      "label": "Palate",
+      "kind": "area",
+      "source": "research"
+    },
+    {
+      "key": "finish",
+      "label": "Finish",
+      "kind": "area",
+      "source": "research"
+    },
+    {
+      "key": "pairings",
+      "label": "Pairings",
+      "kind": "area",
+      "source": "suggest"
+    },
+    {
+      "key": "profile",
+      "label": "Flavour profile",
+      "kind": "area",
+      "source": "owner"
+    },
+    {
+      "key": "bottleReference",
+      "label": "Bottle reference",
+      "kind": "url",
+      "source": "research"
+    },
+    {
+      "key": "reference",
+      "label": "Tasting reference",
+      "kind": "area",
+      "source": "research"
+    },
+    {
+      "key": "confidence",
+      "label": "Source quality",
+      "kind": "text",
+      "source": "research"
+    },
+    {
+      "key": "finishedAt",
+      "label": "Last finished",
+      "kind": "date",
+      "source": "owner"
+    }
+  ],
+  "activity": {
+    "label": "Tasting",
+    "action": "Log tasting",
+    "fields": [
+      {
+        "key": "serving",
+        "label": "Serving",
+        "kind": "choice",
+        "options": [
+          "Neat",
+          "Water",
+          "Ice",
+          "Cocktail"
+        ]
+      },
+      {
+        "key": "place",
+        "label": "Where",
+        "kind": "text"
+      },
+      {
+        "key": "nose",
+        "label": "Nose",
+        "kind": "text"
+      },
+      {
+        "key": "palate",
+        "label": "Palate",
+        "kind": "text"
+      },
+      {
+        "key": "finish",
+        "label": "Finish",
+        "kind": "text"
+      }
+    ]
+  },
+  "summary": {
+    "question": "What does the whisky selection taste like and where does it come from?",
+    "breakdowns": [
+      "predominantFlavours",
+      "region",
+      "whiskyType",
+      "country",
+      "status"
+    ],
+    "measures": [
+      "age",
+      "abv",
+      "rating"
+    ]
+  },
+  "capabilities": [
+    "tastingVector"
+  ],
+  "experience": {
+    "layout": "grid",
+    "icon": "GlassWater",
+    "artwork": true,
+    "photoLabel": "Add bottle photo",
+    "detail": [],
+    "browse": "tasting",
+    "detailView": "tasting",
+    "card": "tasting",
+    "groupBy": "region",
+    "sections": [
+      "Identify the bottle",
+      "Compare dominant notes and the radar chart",
+      "Read nose, palate, finish and pairings"
+    ],
+    "presented": [
+      "whiskyType",
+      "country",
+      "distillery",
+      "region",
+      "age",
+      "abv",
+      "cask",
+      "peat",
+      "nose",
+      "palate",
+      "finish",
+      "pairings",
+      "profile",
+      "bottleReference",
+      "reference",
+      "confidence",
+      "finishedAt"
+    ]
+  },
+  "sample": "{\"title\":\"Example malt\",\"status\":\"Tried\"}"
+}

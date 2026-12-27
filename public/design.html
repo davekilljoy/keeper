@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Collection preview · Keeper</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./vendor/styles.css" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./details.css" />
+    <link rel="stylesheet" href="./games.css" />
+    <link rel="stylesheet" href="./commander.css" />
+    <link rel="stylesheet" href="./runs.css" />
+    <link rel="stylesheet" href="./design.css" />
+    <script src="./vendor/ply.global.js"></script>
+    <script type="module" src="./design.js"></script>
+  </head>
+  <body class="ply">
+    <div class="review">
+      <div class="reviewHeader">
+        <a class="brand" href="./"><img src="./mark.svg" alt="" />Keeper</a>
+        <span id="lifetime" role="status">Loading draft…</span>
+      </div>
+      <div id="draft" hidden>
+        <h1 id="name"></h1>
+        <p class="lead" id="purpose"></p>
+        <div class="ply-segments" role="group" aria-label="Preview">
+          <label><input type="radio" name="mode" value="structure" checked />Schema</label>
+          <label><input type="radio" name="mode" value="example" />Sample record</label>
+          <label><input type="radio" name="mode" value="raw" />JSON</label>
+        </div>
+        <div id="structure"></div>
+        <div id="example" hidden></div>
+        <div id="raw" hidden>
+          <button class="ply-btn" id="copy">Copy definition</button>
+          <pre></pre>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

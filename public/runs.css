@@ -1,0 +1,157 @@
+.runTotals,
+.runRow,
+.runDetail {
+  font-variant-numeric: tabular-nums;
+}
+.runTotals {
+  display: flex;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--ply-line);
+  font-size: 14px;
+  color: var(--ply-muted);
+}
+.runTotals b {
+  color: var(--ply-fg);
+  font-weight: 600;
+}
+.runRow {
+  container: run / inline-size;
+}
+.runRow .record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  font-size: 14px;
+}
+.runIdentity,
+.runPerformance {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.runPerformance {
+  text-align: right;
+}
+.runPerformance b {
+  color: var(--ply-accent);
+  font-size: 17px;
+}
+.runIdentity strong {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.runIdentity time,
+.runEffort {
+  color: var(--ply-muted);
+  font-size: 13px;
+}
+.runEffort {
+  grid-column: 1/-1;
+}
+@container run (min-width: 580px) {
+  .runRow .record {
+    grid-template-columns: minmax(0, 1fr) auto minmax(110px, 17%);
+  }
+  .runEffort {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 14px;
+  }
+  .runPerformance {
+    grid-column: 3;
+  }
+}
+.grid .runRow {
+  border: 1px solid var(--ply-line);
+  border-radius: var(--ply-radius);
+  padding: 14px;
+}
+.grid .runRow .record {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.grid .runIdentity {
+  padding-right: 28px;
+}
+.grid .runPerformance,
+.grid .runEffort {
+  grid-column: 1;
+  grid-row: auto;
+}
+.grid .runIdentity time {
+  overflow-wrap: normal;
+}
+.grid .runIdentity {
+  overflow-wrap: anywhere;
+}
+.grid .runPerformance {
+  text-align: left;
+}
+.grid .runPerformance b {
+  font-size: 22px;
+}
+.grid .runRow .heart {
+  box-shadow: none;
+}
+.runDetail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 385px), 1fr));
+  gap: 32px;
+  border-top: 1px solid var(--ply-line);
+  padding-top: 22px;
+}
+.runDetail section {
+  min-width: 0;
+}
+.runDetail dl {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
+  margin: 0 0 22px;
+  gap: 18px 12px;
+}
+.runDetail dt {
+  font-size: 14px;
+}
+.runDetail dd {
+  font-size: 18px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.runDetail .wide dd {
+  font-size: 16px;
+  font-weight: 400;
+}
+.runSplits .ply-chart {
+  margin: 14px 0 20px;
+}
+.runSplits .ply-table :is(td, th) {
+  padding-inline: 4px;
+  text-align: right;
+}
+.runSplits .ply-table :is(td, th):first-child {
+  text-align: left;
+}
+@media (max-width: 600px) {
+  .runTotals {
+    font-size: 13px;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .runTotals b {
+    display: block;
+  }
+  .runTotals span:last-child {
+    text-align: right;
+  }
+  .list .runRow {
+    padding-right: 38px;
+  }
+  .list .runRow .heart {
+    right: 0;
+  }
+  .shelf.ply-shelf.grid.runShelf {
+    grid-template-columns: 1fr;
+  }
+}
