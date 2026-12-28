@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { session } from "./install.mjs";
 import { start } from "./server.mjs";
-import { examples } from "./fixtures.mjs";
+import { examples, explainFixture } from "./fixtures.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const server = start({
   directory: mkdtempSync(join(tmpdir(), "keeper-platform-")),
@@ -37,7 +37,7 @@ try {
       const spec = await call("describe", { collection: id });
       if (original.capabilities.includes("cardList"))
         spec.example.fields.decklist = "10 Forest\n4 Island";
-      const item = await call("prepare", spec.example);
+      const item = await call("prepare", explainFixture(spec.example, await call("prepare", spec.example)));
       const saved = await call("commit", { draftId: item.draftId });
       await page.goto(url + "/#" + id);
       await page.reload();

@@ -79,7 +79,9 @@ test("An agent designs, previews and publishes a domain, discovers and uses its 
   const { call: scoped } = await connect(collection);
   await scoped("design_domain", {}, /Unknown Keeper tool/);
   await scoped("overview", { collection: "coffee" }, /limited/);
-  const prepare = (fields) => call("prepare", { collection, fields });
+  const prepare = (fields) => call("prepare", { collection, fields,
+    omissions: [{ target: "artwork", reason: "No photo exists for this fictional keyboard." }],
+  });
   const base = {
     title: "First",
     layout: "TKL",

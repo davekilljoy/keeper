@@ -536,6 +536,10 @@
   padding-top: 18px;
   overflow-wrap: anywhere;
 }
+.domainBlock:has(> .ply-profile) {
+  grid-row: span 2;
+}
+.domainBlock > p { margin: 0; }
 .domainBlock h2 {
   font-size: 19px;
   margin: 0 0 15px;
@@ -569,9 +573,33 @@
     align-items: center;
     gap: 16px;
   }
+  .domainArt .domainCover {
+    max-width: min(62vw, 215px);
+    flex-shrink: 0;
+  }
   .domainArt .art {
     width: 110px;
     height: 110px;
+  }
+}
+@media (max-width: 724px) {
+  .domainBody:has(.domainCover):has(.domainBlock:first-child > p) {
+    display: grid;
+    grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+    gap: 20px 16px;
+  }
+  .domainBody:has(.domainCover):has(.domainBlock:first-child > p) .domainArt {
+    display: block;
+    text-align: center;
+  }
+  .domainBody:has(.domainCover):has(.domainBlock:first-child > p) .domainBlocks { display: contents; }
+  .domainBody:has(.domainCover):has(.domainBlock:first-child > p) .domainBlock:first-child {
+    padding: 0;
+    border: 0;
+    font-size: 14px;
+  }
+  .domainBody:has(.domainCover):has(.domainBlock:first-child > p) .domainBlock:not(:first-child) {
+    grid-column: 1 / -1;
   }
 }
 #tools button#resultCount {

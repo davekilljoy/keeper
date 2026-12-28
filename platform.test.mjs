@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { start } from "./server.mjs";
 import { session, install } from "./install.mjs";
-import { examples } from "./fixtures.mjs";
+import { examples, explainFixture } from "./fixtures.mjs";
 import { mkdtempSync } from "node:fs";
 import { once } from "node:events";
 import { tmpdir } from "node:os";
@@ -24,10 +24,25 @@ test("A fresh library has zero collections. All six examples work under new IDs 
       const result = await install(call, definition);
       assert.deepEqual(result.definition, definition);
       const spec = await call("describe", { collection });
-      const draft = await call("prepare", spec.example);
+      const first = await call("prepare", spec.example);
+      assert.equal(first.ready, first.enrichment.unresolved.length === 0);
+      assert.deepEqual(
+        first.enrichment.unresolved,
+        spec.enrichment.targets.filter(
+          (t) => t === "artwork" || !Object.hasOwn(spec.example.fields, t.slice(7)),
+        ),
+      );
+      const draft = await call("prepare", explainFixture(spec.example, first));
       assert(draft.ready);
       const saved = await call("commit", { draftId: draft.draftId });
       const [read] = await call(collection, { id: saved.id });
+      assert.deepEqual(
+        read.enrichmentGaps || [],
+        first.enrichment.unresolved.map((target) => ({
+          target,
+          reason: "The fictional test fixture provides no evidence for " + target,
+        })),
+      );
       assert.equal(read.title, spec.example.fields.title);
       const overview = await call("overview", { collection });
       assert.equal(overview.summary.items, 1);
@@ -91,7 +106,12 @@ test("An original item field, its namesake on a log, and nested inventory migrat
       call("commit", { draftId: (await call(name, data)).draftId });
     const itemDef = structuredClone(examples.find((d) => d.inventory)),
       collection = itemDef.id;
-    itemDef.activity.fields.push({ key: "origin", kind: "text", label: "Activity origin" });
+    itemDef.enrichment = { enabled: false };
+    itemDef.activity.fields.push({
+      key: "origin",
+      kind: "text",
+      label: "Activity origin",
+    });
     await install(call, itemDef);
     const saved = await save("prepare", {
       collection,
@@ -109,7 +129,11 @@ test("An original item field, its namesake on a log, and nested inventory migrat
     definition.fields.find((f) => f.key === "origin").key = "country";
     definition.experience.byline = ["roaster", "country"];
     definition.experience.groupBy = "country";
-    definition.identity = definition.identity.map((k) => (k === "origin" ? "country" : k));
+    for (const block of definition.experience.detail)
+      block.fields = block.fields.map((key) => (key === "origin" ? "country" : key));
+    definition.identity = definition.identity.map((k) =>
+      k === "origin" ? "country" : k,
+    );
     definition.summary.breakdowns[1] = "country";
     definition.inventory.fields = definition.inventory.fields.filter(
       (f) => f.key !== "weight",

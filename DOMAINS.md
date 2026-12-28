@@ -17,8 +17,39 @@ A fresh registry has no collections. All schemas use the same design, preview, p
 1. Discover the domain with `keeper__collections` if needed. Ask `keeper__describe` for `{"collection":"board_games","operation":"create"}`. This returns the exact JSON Schema for `fields`, accepted operations, identity, filter dimensions, sources of information, presentation goals and an example.
 2. Carry forward what the person already said. “Got” supplies Owned. With only that information send `{"collection":"board_games","fields":{"status":"Owned"}}` to `keeper__prepare`. Keeper asks for a title, photo or link. It assigns determining base versus expansion to the agent. Do not read a form aloud.
 3. Search `keeper__board_games` for the title. Compare identity, edition and related records. Resolve an expansion to a real base ID. Check the box and publisher rules for this edition. When player counts differ by edition and evidence cannot resolve it, ask one precise question. Research duration, players, age, designer, publisher and mechanics. Save source URLs. Explain why to pick it, who might dislike it, what to set up, a turn and the goal. Clearly distinguish recommendations from facts. Do not fabricate a rating, play, winner or date.
-4. Prepare again with the verified facts and concise guide. Inspect `missing`, `ask`, `resolve`, `candidates`, `research`, `suggest`, `preview` and `effects`. Ready means the record can be stored. It does not establish that the research is correct or complete. Look up useful public facts before saving, allow genuine unknowns and mention consequential gaps. If asked only to explore or preview, stop here.
+4. Prepare again with the verified facts and concise guide. Inspect `missing`, `ask`, `resolve`, `candidates`, `research`, `suggest`, `preview` and `effects`. Check the enrichment targets and resolve or explain each gap before saving. If asked only to explore or preview, stop here.
 5. For a requested addition call `keeper__commit` with only the returned `draftId`. Verify `saved`, then read the returned ID via the named collection or history reader. For a linked expansion, verify the parent's expansionIds too. Report what changed and link to the detail page. The agent performs the lookup and composition. Keeper does not call an external research service or fetch an arbitrary image URL. For a cover, save a verified JPEG, PNG or WebP of at most 512 KiB to the artwork inbox named by the describe tool. Pass `artwork: {fileName, sourceUrl}` alongside fields or supply base64 instead of fileName. Use a unique filename with letters, digits, hyphens or underscores and a lowercase extension. Inspect the artwork metadata before committing, verify hasArt and coverUrl after saving, then remove the staged copy if appropriate.
+
+## Enrichment on agent writes
+
+Keeper checks each new item against its collection definition. Every item field marked `source: "research"` or `source: "suggest"` needs a value or a specific explanation. Enabling artwork in the experience adds the same rule for an image with source credit. Required values always need real data. The agent must never fill owner fields from marketing copy. Unclassified fields default to owner input.
+
+1. Read `keeper__describe`. Its `enrichment.targets` lists the paths the agent must cover in addition to required fields. The sample is a starting point for a preview.
+2. Check the actual item and sources. Submit what you can verify to `keeper__prepare`. Check `enrichment.unresolved` as well as `missing` and `candidates`. A draft ID is withheld while any of these remain.
+3. Research unresolved targets first. For each value you genuinely cannot supply, add one specific reason in `omissions` alongside `fields`. Use the exact target path. For example, a coffee whose variety and photo cannot be verified might include this fragment in the request.
+
+```json
+{
+  "omissions": [
+    {"target":"fields.variety","reason":"The label and roaster listing name the cooperative but omit the cultivar."},
+    {"target":"artwork","reason":"The only available product photo shows a different lot."}
+  ]
+}
+```
+
+4. Inspect `enrichment.explained` before committing. Report the unresolved facts and reasons to the owner after saving. The receipt and collection reader expose `enrichmentGaps`. They stay separate from facts and scores, follow field renames, and clear when filled. Keeper checks the presence of data and explanations. The agent remains responsible for accuracy.
+
+Updates to identity, research, suggestions or artwork check the merged record and reuse saved explanations. Inventory, activity, personal edits and manual browser entry do not trigger research. Existing records are left intact. Clients should reconnect after upgrading to refresh their tool schemas.
+
+### Collection overrides
+
+Omit `enrichment` for the default. To make a field and the photo optional, include this fragment in the versioned collection definition.
+
+```json
+{"enrichment":{"optionalFields":["variety"],"artwork":false}}
+```
+
+Use `{"enrichment":{"enabled":false}}` for a collection that needs no enrichment checks. Overrides belong to the definition via design or migration. They cannot be sent with an item to bypass validation. Field exemptions use definition keys and apply only to non-required research or suggestion fields. Preview changes before committing.
 
 ## Responsibilities by domain
 

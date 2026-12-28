@@ -17,7 +17,9 @@
   ],
   "reader": "Status prioritizes open then sealed bags. Inspect bags for dates and individual status. ",
   "guidance": [
-    "Prefer the exact bag label and roaster listing. A repeat purchase of the same coffee adds a bag to the existing item. Ask whether it is open or sealed if unclear. Dates and weight belong to the bag. The shelf state follows the most available bag. Log actual brews only, using the selected bag ID."
+    "Prefer the exact bag label and roaster listing. A repeat purchase of the same coffee adds a bag to the existing item. Ask whether it is open or sealed if unclear. Dates and weight belong to the bag. The shelf state follows the most available bag. Log actual brews only, using the selected bag ID.",
+    "Include a matching package photo with a public source credit. Use the exact lot's label and roaster for concise flavour descriptors in flavours. In cupNotes explain how those flavours come together in the cup. Identify interpretations and leave personal scores to the owner.",
+    "Score expected flavour on seven 0–5 axes from this lot’s roaster notes and roast style. 0 means not indicated, 1 subtle, 2 mild, 3 moderate, 4 prominent, 5 dominant. These are estimates, never personal scores. Keep owner scores blank unless supplied."
   ],
   "fields": [
     {
@@ -118,6 +120,75 @@
       "min": 0,
       "max": 5,
       "source": "owner"
+    },
+    {
+      "key": "cupNotes",
+      "label": "What to expect",
+      "kind": "area",
+      "source": "research"
+    },
+    {
+      "key": "expectedChocolate",
+      "label": "Chocolate",
+      "kind": "number",
+      "source": "suggest",
+      "min": 0,
+      "max": 5,
+      "step": 1
+    },
+    {
+      "key": "expectedFruit",
+      "label": "Fruit",
+      "kind": "number",
+      "source": "suggest",
+      "min": 0,
+      "max": 5,
+      "step": 1
+    },
+    {
+      "key": "expectedFloral",
+      "label": "Floral",
+      "kind": "number",
+      "source": "suggest",
+      "min": 0,
+      "max": 5,
+      "step": 1
+    },
+    {
+      "key": "expectedNut",
+      "label": "Nutty",
+      "kind": "number",
+      "source": "suggest",
+      "min": 0,
+      "max": 5,
+      "step": 1
+    },
+    {
+      "key": "expectedSweetness",
+      "label": "Sweetness",
+      "kind": "number",
+      "source": "suggest",
+      "min": 0,
+      "max": 5,
+      "step": 1
+    },
+    {
+      "key": "expectedAcidity",
+      "label": "Acidity",
+      "kind": "number",
+      "source": "suggest",
+      "min": 0,
+      "max": 5,
+      "step": 1
+    },
+    {
+      "key": "expectedBody",
+      "label": "Body",
+      "kind": "number",
+      "source": "suggest",
+      "min": 0,
+      "max": 5,
+      "step": 1
     }
   ],
   "activity": {
@@ -210,8 +281,8 @@
           "chocolate,chocolaty,chocolatey,cocoa,cacao,mocha",
           "fruit*,berr*,*berr*,citrus,orange,lemon,lime,peach,cherr*,apple,pear,plum,mango,grape,apricot,pineapple",
           "floral,flower,flowers,jasmine,rose,lavender",
-          "nut,nuts,nutty,hazelnut*,almond*,peanut*,pecan*,walnut*",
-          "caramel,honey,sugar,toffee,sweet,molasses"
+          "nut,nuts,nutty,hazelnut*,almond*,peanut*,pecan*,walnut*,macadamia*",
+          "caramel,honey,sugar,toffee,sweet,molasses,honeycomb"
         ]
       }
     ]
@@ -254,10 +325,40 @@
   "experience": {
     "layout": "grid",
     "icon": "Coffee",
-    "artwork": false,
+    "artwork": true,
     "detail": [
       {
-        "title": "Cup profile",
+        "title": "Tasting notes",
+        "kind": "prose",
+        "fields": [
+          "cupNotes"
+        ]
+      },
+      {
+        "title": "Estimated flavour · 0–5",
+        "kind": "radar",
+        "fields": [
+          "expectedChocolate",
+          "expectedFruit",
+          "expectedFloral",
+          "expectedNut",
+          "expectedSweetness",
+          "expectedAcidity",
+          "expectedBody"
+        ]
+      },
+      {
+        "title": "Coffee details",
+        "kind": "facts",
+        "fields": [
+          "origin",
+          "roast",
+          "process",
+          "variety"
+        ]
+      },
+      {
+        "title": "My cup profile",
         "kind": "radar",
         "fields": [
           "chocolate",
@@ -277,9 +378,23 @@
     "summary": "flavours",
     "groupBy": "origin",
     "sections": [
+      "Compare package notes and estimated profiles separately from your own scores",
       "Track roast, opening and finish dates for each bag",
       "Review brew history and recipe measurements"
-    ]
+    ],
+    "photoLabel": "Add package photo",
+    "editGroup": {
+      "title": "Estimated flavour from the label (0–5)",
+      "fields": [
+        "expectedChocolate",
+        "expectedFruit",
+        "expectedFloral",
+        "expectedNut",
+        "expectedSweetness",
+        "expectedAcidity",
+        "expectedBody"
+      ]
+    }
   },
   "sample": "{\"title\":\"Example coffee\",\"bag\":{\"status\":\"Sealed\",\"weight\":250}}"
 }

@@ -15,13 +15,18 @@ export const slots = (def) =>
       ["", def.fields],
       ["activity.", def.activity?.fields],
       ["inventory.", def.inventory?.fields],
-    ].flatMap(([scope, list]) => (list || []).map((f) => [scope + f.key, { ...f, scope }])),
+    ].flatMap(([scope, list]) =>
+      (list || []).map((f) => [scope + f.key, { ...f, scope }]),
+    ),
   );
 const resolve = (m, k) => (m.has(k) ? k : m.has("activity." + k) ? "activity." + k : k);
 function lineage(row, def) {
   const saved = JSON.parse(row.lineage);
   return Object.fromEntries(
-    [...slots(def)].map(([path, f]) => [path, saved[path] || saved[f.key] || "1:" + path]),
+    [...slots(def)].map(([path, f]) => [
+      path,
+      saved[path] || saved[f.key] || "1:" + path,
+    ]),
   );
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -88,7 +93,7 @@ export function migrations(db, path, registry, project, adapter) {
       version,
       definition,
       guidance:
-        "Use activity.key or inventory.key for nested fields. Return the revised definition with baseVersion. Use renames for keys and retire for intentional field removal. Omitted values are never fabricated.",
+        "Use activity.key or inventory.key for nested fields. Return the revised definition with baseVersion. Use renames for keys and retire for intentional field removal. Omitted values are never fabricated. Enrichment defaults to fill or explain. Set enrichment.optionalFields, artwork or enabled only for intentional exemptions.",
       history: history.length ? history : [{ version: 1 }],
       suggestedSummary: proposedSummary(collection, type),
       summary: describe(collection, "create", registry).summary,
@@ -126,7 +131,9 @@ export function migrations(db, path, registry, project, adapter) {
         target && restoreVersion < baseVersion && !renames.length && !retire.length,
         "Choose an earlier version without manual renames or retirements.",
       );
-    const def = target ? JSON.parse(target.definition) : structuredClone(input.definition);
+    const def = target
+      ? JSON.parse(target.definition)
+      : structuredClone(input.definition);
     check(def?.id === id, "The collection ID cannot change.");
     const compiled = design(registry, def, true);
     const version = baseVersion + 1;
@@ -163,7 +170,8 @@ export function migrations(db, path, registry, project, adapter) {
     if (!target)
       check(
         same([...removed].sort(), retire.map((k) => resolve(before, k)).sort()),
-        "List removed keys explicitly in retire or provide renames: " + removed.join(", "),
+        "List removed keys explicitly in retire or provide renames: " +
+          removed.join(", "),
       );
     for (const [key, f] of after) {
       const old = before.get(priorKey.get(ids[key]));
@@ -432,5 +440,27 @@ export function migrations(db, path, registry, project, adapter) {
       throw e;
     }
   }
-  return { inspect, preview, apply };
+  // Use the same stable field identities as retirement and restore. A new field
+  // with a recycled name must never inherit an unrelated explanation.
+  const cache = new WeakMap();
+  function enrichmentSlots(type) {
+    if (!cache.has(type)) {
+      const def = type.definition;
+      const ids =
+        type.version === 1
+          ? initial(def)
+          : lineage(versionRow.get(def.id, type.version), def);
+      cache.set(
+        type,
+        new Map(
+          [...type.enrichmentTargets].map(([target, field]) => [
+            target,
+            field === null ? "artwork" : ids[field],
+          ]),
+        ),
+      );
+    }
+    return cache.get(type);
+  }
+  return { inspect, preview, apply, enrichmentSlots };
 }

@@ -71,10 +71,11 @@ try {
     response: 5,
     feel: "A firm click and a long return.",
   };
-  const a = await commit(await call("prepare", { collection, fields }));
+  const omissions = [{ target: "artwork", reason: "No photo exists for this fictional keyboard." }];
+  const a = await commit(await call("prepare", { collection, fields, omissions }));
   const b = await commit(
     await call("prepare", {
-      collection,
+      collection, omissions,
       fields: {
         ...fields,
         title: "Workshop build",
@@ -87,6 +88,8 @@ try {
   );
   await p.goto(base + "/#keyboards");
   await p.waitForSelector(".shelf .record");
+  assert.equal(await p.locator(".shelf .recordSummary").first().innerText(), fields.feel);
+  assert.equal(await p.locator(".recordPreview .ply-radar").count(), 2);
   for (const w of [320, 768, 1400]) await width(w);
   await p.click("#resultCount");
   await p.waitForSelector(".collectivePlot");

@@ -25,7 +25,8 @@ function field([key, label, kind, min, max, step = 1], d) {
   if (key === "bestAt")
     label =
       "Suggested group size as a number or range only, e.g. 2–3. Keeper appends players.";
-  if (Array.isArray(kind)) return [key, { type: "string", description: label, enum: kind }];
+  if (Array.isArray(kind))
+    return [key, { type: "string", description: label, enum: kind }];
   if (kind === "number" || kind === "duration")
     return [
       key,
@@ -78,10 +79,33 @@ export function derivedFields(collection, registry) {
   return [
     "metric",
     "hasArt",
+    "enrichmentGaps",
     ...(registry?.domains || domains)[collection].extra,
     ...(d.hierarchy ? [d.hierarchy.children] : []),
   ];
 }
+export const omissionsSchema = {
+  type: "array",
+  maxItems: 41,
+  description:
+    "For each unresolved enrichment target, give its exact path and a specific reason after checking sources. Report these gaps to the user. Never invent values.",
+  items: object(
+    {
+      target: string(
+        "A path returned in enrichment.unresolved, e.g. fields.origin or artwork",
+        48,
+      ),
+      reason: {
+        ...string(
+          "What you checked and why this value is unavailable or inapplicable",
+          400,
+        ),
+        minLength: 12,
+      },
+    },
+    ["target", "reason"],
+  ),
+};
 export const artworkSchema = object(
   {
     base64: {
@@ -137,7 +161,11 @@ export function register(
   if (i < 0) registry.definitions.push(record);
   else registry.definitions[i] = record;
 }
-export function describe(collection, operation = "create", registry = { types, domains }) {
+export function describe(
+  collection,
+  operation = "create",
+  registry = { types, domains },
+) {
   return describeIn(registry, collection, operation);
 }
 function describeIn(registry, collection, operation) {
@@ -182,7 +210,9 @@ function describeIn(registry, collection, operation) {
     ? [
         "title",
         ...(d.stock ? ["bag"] : d.states.length ? ["status"] : []),
-        ...(d.required || []),
+        ...(d.required || []).map((k) =>
+          d.has("tastingVector") && k === d.key("profile") ? "flavourScores" : k,
+        ),
       ]
     : log
       ? ["date", ...(d.stock ? ["bagId"] : []), ...(d.logRequired || [])]
@@ -246,8 +276,22 @@ function describeIn(registry, collection, operation) {
     owner,
     research: log || bag ? [] : guide.research,
     suggest: log || bag ? [] : guide.suggest || [],
+    ...(!log &&
+      !bag && {
+        enrichment: {
+          ...guide.enrichment,
+          appliesTo:
+            "New items and updates to identity, research, suggestions or artwork. Existing explanations carry forward until resolved.",
+          omissions: omissionsSchema,
+        },
+      }),
     guidance: [
       ...guide.guidance,
+      ...(!log && !bag && guide.enrichment.targets.length
+        ? [
+            "Fill every enrichment target. If evidence is unavailable after checking, send omissions alongside fields with an exact target and specific reason for each gap. Report saved gaps to the user. Required fields cannot be waived.",
+          ]
+        : []),
       "Use keeper__" +
         collection +
         " to check identity and revision. Ask only for unresolved identity or necessary personal facts. Research verifiable facts, distinguish suggestions, omit unknowns. Never invent history or personal notes.",

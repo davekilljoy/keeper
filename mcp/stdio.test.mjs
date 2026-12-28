@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { start } from "../fixtures.mjs";
+import { start, explainFixture } from "../fixtures.mjs";
 import { catalog } from "./catalog.mjs";
 
 test("Local MCP: typed discovery, agent enrichment, atomic artwork, linked games, replay, paging and validation", async (t) => {
@@ -96,7 +96,14 @@ test("Local MCP: typed discovery, agent enrichment, atomic artwork, linked games
     { collection, fields, artwork: { ...artwork, fileName: "../cover.png" } },
     /pattern/,
   );
-  const draft = (await read("prepare", { collection, fields, artwork })).data;
+  const input = { collection, fields, artwork };
+  const incomplete = (await read("prepare", input)).data;
+  assert.equal(incomplete.ready, false);
+  assert(
+    !incomplete.draftId && incomplete.enrichment.unresolved.includes("fields.rulesUrl"),
+  );
+  assert(!incomplete.enrichment.unresolved.includes("artwork"));
+  const draft = (await read("prepare", explainFixture(input, incomplete))).data;
   const id = draft.preview.id,
     commit = { draftId: draft.draftId };
   await read("commit", commit, /--write/);
@@ -113,7 +120,9 @@ test("Local MCP: typed discovery, agent enrichment, atomic artwork, linked games
     fields: { title: "Private film", status: "Watchlist" },
   };
   await games("prepare", movie, /limited/);
-  const other = (await write("prepare", movie)).data;
+  const other = (
+    await write("prepare", explainFixture(movie, (await write("prepare", movie)).data))
+  ).data;
   await games("commit", { draftId: other.draftId }, /same scoped session/);
   await write("commit", { draftId: other.draftId });
   assert.equal((await games("search")).matched, 0);
@@ -124,6 +133,7 @@ test("Local MCP: typed discovery, agent enrichment, atomic artwork, linked games
   assert.equal((await write("commit", commit)).data.id, id);
   assert((await write("commit", commit)).data.replayed);
   const base = (await read(collection, { id })).data[0];
+  assert.deepEqual(base.enrichmentGaps, draft.enrichment.explained);
   assert(base.hasArt && base.coverUrl === sourceUrl);
   assert.deepEqual(
     Buffer.from(await (await fetch(url + "/api/art/" + id)).arrayBuffer()),
@@ -149,7 +159,10 @@ test("Local MCP: typed discovery, agent enrichment, atomic artwork, linked games
   };
   const prepare = async (fields) => (await games("prepare", { collection, fields })).data;
   assert.deepEqual((await prepare(expansion)).missing, ["fields.baseGameId"]);
-  const extra = await prepare({ ...expansion, baseGameId: id });
+  const extraInput = { collection, fields: { ...expansion, baseGameId: id } };
+  const extra = (
+    await games("prepare", explainFixture(extraInput, await prepare(extraInput.fields)))
+  ).data;
   const saved = (await games("commit", { draftId: extra.draftId })).data;
   assert.deepEqual((await read(collection, { id })).data[0].expansionIds, [saved.id]);
   assert.equal((await read(collection, { id: saved.id })).data[0].baseGameId, id);

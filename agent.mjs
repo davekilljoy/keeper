@@ -72,6 +72,70 @@ function readArtwork(input, schema) {
   check(mime, "Supply JPEG, PNG or WebP image data.");
   return { mime, bytes, sourceUrl: input.sourceUrl };
 }
+function placeholder(value) {
+  return (
+    typeof value === "string" &&
+    /^(?:n\/?a|tbd|unknown|unavailable|not (?:known|available|found|applicable)|no (?:data|information))[\s.!]*$/i.test(
+      value.trim(),
+    )
+  );
+}
+function assessEnrichment(input, contract, type, prior, record, artwork) {
+  const { fields = {}, omissions = [] } = input;
+  const policy = contract.enrichment;
+  const applies =
+    !!policy?.enabled &&
+    (contract.operation === "create" ||
+      !!artwork ||
+      Object.keys(fields).some((name) =>
+        [...contract.identity, ...contract.research, ...contract.suggest].includes(name),
+      ) ||
+      Object.hasOwn(input, "omissions"));
+  if (!applies) {
+    check(
+      Array.isArray(omissions) && !omissions.length,
+      "This operation has no enrichment targets.",
+    );
+    return { applies: false, unresolved: [], explained: [] };
+  }
+  const missing = new Set();
+  for (const [target, field] of type.enrichmentTargets) {
+    if (field === null) {
+      if (!artwork && !prior?.hasArt) missing.add(target);
+      continue;
+    }
+    const name = target.slice(7);
+    check(
+      contract.fields.properties[name].enum || !placeholder(fields[name]),
+      "Omit the placeholder and explain " + target,
+    );
+    if (record[field] == null) missing.add(target);
+  }
+  const reasons = new Map(
+    (prior?.enrichmentGaps || [])
+      .filter(({ target }) => missing.has(target))
+      .map(({ target, reason }) => [target, reason]),
+  );
+  const invalid = [];
+  validate(omissions, policy.omissions, "omissions", invalid);
+  check(!invalid.length, "Missing " + invalid.join(", "));
+  const seen = new Set();
+  for (const { target, reason } of omissions) {
+    check(missing.has(target), "Only explain missing enrichment targets: " + target);
+    check(!seen.has(target), "Duplicate explanation for " + target);
+    seen.add(target);
+    check(
+      reason.trim().length >= 12 && /\p{L}/u.test(reason) && !placeholder(reason),
+      "Explain specifically why " + target + " could not be filled.",
+    );
+    reasons.set(target, reason.trim());
+  }
+  return {
+    applies,
+    unresolved: [...missing].filter((target) => !reasons.has(target)),
+    explained: Array.from(reasons, ([target, reason]) => ({ target, reason })),
+  };
+}
 // Drafts are temporary, bounded and never part of the library. Commit takes no
 // replacement payload. Repeat delivery returns the original receipt.
 export function agentApi(db, now = Date.now) {
@@ -98,7 +162,14 @@ export function agentApi(db, now = Date.now) {
       log = operation === "log";
     for (const k of Object.keys(input))
       check(
-        ["collection", "operation", "fields", "artwork", ...c.target].includes(k),
+        [
+          "collection",
+          "operation",
+          "fields",
+          "artwork",
+          "omissions",
+          ...c.target,
+        ].includes(k),
         "Unexpected parameter " + k,
       );
     const artwork = Object.hasOwn(input, "artwork")
@@ -109,11 +180,20 @@ export function agentApi(db, now = Date.now) {
     const rows = db.list("item").filter((r) => r.type === collection);
     const prior = creating ? null : rows.find((r) => r.id === itemId);
     if (itemId != null)
-      check(prior && !prior.archived, "Choose an existing active item in this collection.");
+      check(
+        prior && !prior.archived,
+        "Choose an existing active item in this collection.",
+      );
     if (revision != null && prior)
-      check(revision === prior.revision, "Record changed. Read it again before preparing.");
+      check(
+        revision === prior.revision,
+        "Record changed. Read it again before preparing.",
+      );
     if (!creating && !log)
-      check(artwork || Object.keys(fields).length, "Supply the fields to change.");
+      check(
+        artwork || input.omissions?.length || Object.keys(fields).length,
+        "Supply the fields to change.",
+      );
     if (fields.gameKind === "expansion" && !fields[d.hierarchy.parent])
       missing.push("fields." + d.hierarchy.parent);
     if (fields.gameKind === "base")
@@ -121,7 +201,9 @@ export function agentApi(db, now = Date.now) {
     const data = { ...fields };
     delete data.gameKind;
     if (data.flavourScores) {
-      data[d.key("profile")] = axes.map((a) => a + " " + data.flavourScores[a]).join(" · ");
+      data[d.key("profile")] = axes
+        .map((a) => a + " " + data.flavourScores[a])
+        .join(" · ");
       delete data.flavourScores;
     }
     if (data.bag) {
@@ -151,11 +233,15 @@ export function agentApi(db, now = Date.now) {
         "Choose a bag or inventory entry from this item.",
       );
     const candidates =
-      !log && record.title && (creating || c.identity.some((k) => Object.hasOwn(fields, k)))
+      !log &&
+      record.title &&
+      (creating || c.identity.some((k) => Object.hasOwn(fields, k)))
         ? duplicates(rows, record, c.identity, d)
         : [];
-    const research = c.research.filter((k) => record[k] == null),
-      suggest = c.suggest.filter((k) => record[k] == null);
+    const enrichment = assessEnrichment(input, c, d, prior, record, artwork);
+    const absent = (k) => record[k === "flavourScores" ? d.key("profile") : k] == null;
+    const research = c.research.filter(absent),
+      suggest = c.suggest.filter(absent);
     const ask = [],
       resolve = [];
     for (const path of missing) {
@@ -172,7 +258,10 @@ export function agentApi(db, now = Date.now) {
         );
       else if (path === "fields.bag" || path === "fields.bag.status")
         ask.push(
-          "Which state applies to this " + d.stock.name + "? " + d.stock.states.join(", "),
+          "Which state applies to this " +
+            d.stock.name +
+            "? " +
+            d.stock.states.join(", "),
         );
       else if (key === "date") ask.push("When did this happen?");
       else if (key === d.hierarchy?.parent)
@@ -196,17 +285,22 @@ export function agentApi(db, now = Date.now) {
       research,
       suggest,
       candidates,
+      enrichment,
       next: candidates.length
         ? "Compare matches before adding. Use update or addBag for an existing item. Disambiguate distinct editions."
         : missing.length
           ? "Resolve required fields and prepare again."
-          : "Check requested changes and fill verifiable gaps before committing.",
+          : enrichment.unresolved.length
+            ? "Research and fill enrichment.unresolved, or supply omissions with a target and specific reason for each remaining gap. Prepare again."
+            : "Inspect the preview. Report explained gaps when confirming the save.",
     };
-    if (missing.length || candidates.length) return { result: { ...result, ready: false } };
+    if (missing.length || candidates.length)
+      return { result: { ...result, ready: false } };
     const value = clean(record, log, db.registry);
     // Run the same relationship, uniqueness and revision checks as a real save.
     const key = log ? "history" : collection;
-    db.save(key, record, { preview: true, artwork });
+    db.save(key, record, { preview: true, artwork, omissions: enrichment.explained });
+    if (enrichment.unresolved.length) return { result: { ...result, ready: false } };
     if (artwork)
       result.artwork = {
         mime: artwork.mime,
@@ -233,7 +327,7 @@ export function agentApi(db, now = Date.now) {
         example: domainExample,
         capabilities: contracts,
         guidance:
-          "Choose identity, evidence, activity and the decisions the interface should support. Omit states or activity when irrelevant. No code or markup. Submit definition to preview, then commit its draftId only if requested.",
+          "Choose identity, evidence, activity and the decisions the interface should support. Classify owner, research and suggest fields. Research, suggestions and supported artwork default to fill or explain. Use enrichment.optionalFields or enrichment.artwork only for deliberate exemptions. Omit states or activity when irrelevant. No code or markup. Submit definition to preview, then commit its draftId only if requested.",
       };
     const missing = [];
     validate(input.definition, designInput, "definition", missing);
@@ -352,11 +446,13 @@ export function agentApi(db, now = Date.now) {
       checkAgain.result.ready,
       "A possible duplicate now exists. Search and prepare again.",
     );
-    const saved = db.save(key, record, { artwork: checkAgain.artwork });
+    const omissions = checkAgain.result.enrichment.explained;
+    const saved = db.save(key, record, { artwork: checkAgain.artwork, omissions });
     draft.receipt = {
       saved: true,
       collection: input.collection,
       id: saved.id,
+      ...(omissions.length && { enrichmentGaps: omissions }),
       itemId: saved.itemId || saved.id,
       revision: saved.revision,
       title: saved.title,

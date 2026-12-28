@@ -145,6 +145,10 @@ export function openStore(path, adapter) {
  );
  CREATE TABLE IF NOT EXISTS artwork (id TEXT PRIMARY KEY REFERENCES records(id), mime TEXT NOT NULL, data BLOB NOT NULL);
  CREATE TABLE IF NOT EXISTS photo_origins(id TEXT PRIMARY KEY REFERENCES artwork(id), url TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS enrichment_gaps (
+   id TEXT NOT NULL REFERENCES records(id), slot TEXT NOT NULL, reason TEXT NOT NULL,
+   PRIMARY KEY(id,slot)
+ );
  CREATE TABLE IF NOT EXISTS originals (id TEXT PRIMARY KEY REFERENCES records(id), origin TEXT NOT NULL, original_id TEXT NOT NULL, snapshot TEXT NOT NULL, imported TEXT NOT NULL, UNIQUE(origin,original_id));
  CREATE INDEX IF NOT EXISTS record_types ON records(kind,type,updated);
  CREATE INDEX IF NOT EXISTS by_parent ON records(json_extract(body,'$.itemId'));
@@ -174,7 +178,28 @@ export function openStore(path, adapter) {
   const put = db.prepare(
     `INSERT INTO records VALUES (?,?,?,?,1,?,?) ON CONFLICT(id) DO UPDATE SET body=excluded.body,updated=excluded.updated,revision=records.revision+1`,
   );
-  function save(key, row, { preview = false, artwork } = {}) {
+  const versions = migrations(db, path, registry, project, adapter);
+  const putGap = db.prepare("INSERT OR REPLACE INTO enrichment_gaps VALUES(?,?,?)");
+  const clearGap = db.prepare("DELETE FROM enrichment_gaps WHERE id=? AND slot=?");
+  function withMetadata(r) {
+    const item = { ...decode(r), hasArt: !!r.hasArt, photoCredit: r.credit || undefined };
+    if (r.gaps) {
+      const gaps = JSON.parse(r.gaps),
+        type = types[item.type];
+      const active = [];
+      for (const [target, slot] of versions.enrichmentSlots(type)) {
+        const field = type.enrichmentTargets.get(target);
+        if (
+          Object.hasOwn(gaps, slot) &&
+          (field === null ? !item.hasArt : item[field] == null)
+        )
+          active.push({ target, reason: gaps[slot] });
+      }
+      if (active.length) item.enrichmentGaps = active;
+    }
+    return item;
+  }
+  function save(key, row, { preview = false, artwork, omissions = [] } = {}) {
     const event = key === "history";
     check(event || row.type === key);
     const value = clean(row, event, registry);
@@ -185,7 +210,8 @@ export function openStore(path, adapter) {
         (prev?.revision || 0) === (row.revision || 0),
         "This record changed. Refresh Keeper before saving.",
       );
-      if (prev) check(prev.kind === (event ? "event" : "item") && prev.type === value.type);
+      if (prev)
+        check(prev.kind === (event ? "event" : "item") && prev.type === value.type);
       const lookup = (id) => {
         const r = existing.get(id);
         return r?.kind === "item" ? decode(r) : null;
@@ -293,6 +319,17 @@ export function openStore(path, adapter) {
           artwork.sourceUrl,
         );
       }
+      if (!event) {
+        const type = types[value.type];
+        const slots = versions.enrichmentSlots(type);
+        for (const { target, reason } of omissions)
+          putGap.run(value.id, slots.get(target), reason);
+        for (const [target, slot] of slots) {
+          const field = type.enrichmentTargets.get(target);
+          if (field === null ? artwork : value[field] != null)
+            clearGap.run(value.id, slot);
+        }
+      }
       const result = decode(existing.get(value.id));
       db.exec(preview ? "ROLLBACK" : "COMMIT");
       return result;
@@ -309,7 +346,7 @@ export function openStore(path, adapter) {
   }
   return {
     registry,
-    migrations: migrations(db, path, registry, project, adapter),
+    migrations: versions,
     publish,
     save,
     art: (id) => db.prepare("SELECT * FROM artwork WHERE id=?").get(id),
@@ -318,14 +355,10 @@ export function openStore(path, adapter) {
     list: (kind) =>
       db
         .prepare(
-          "SELECT records.*, artwork.id IS NOT NULL AS hasArt, photo_origins.url AS credit FROM records LEFT JOIN artwork USING(id) LEFT JOIN photo_origins USING(id) WHERE kind=? ORDER BY updated DESC",
+          "SELECT records.*, artwork.id IS NOT NULL AS hasArt, photo_origins.url AS credit, (SELECT json_group_object(slot,reason) FROM enrichment_gaps WHERE id=records.id HAVING count(*)>0) AS gaps FROM records LEFT JOIN artwork USING(id) LEFT JOIN photo_origins USING(id) WHERE kind=? ORDER BY updated DESC",
         )
         .all(kind)
-        .map((r) => ({
-          ...decode(r),
-          hasArt: !!r.hasArt,
-          photoCredit: r.credit || undefined,
-        })),
+        .map(withMetadata),
     close: () => db.close(),
   };
 }

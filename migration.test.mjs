@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { start } from "./fixtures.mjs";
+import { start, explainFixture } from "./fixtures.mjs";
 import { openStore } from "./storage.mjs";
 import { agentApi } from "./agent.mjs";
 import { once } from "node:events";
@@ -33,6 +33,7 @@ test("Versioned shape, stale data, cross-version links, logs, retirement and rol
       action: "Log tasting",
       fields: [{ key: "aroma", label: "Aroma", kind: "text" }],
     },
+    enrichment: { artwork: false },
     experience: { layout: "list", artwork: true, filters: ["region"], detail: [] },
     summary: { breakdowns: ["region"], measures: ["year"] },
   };
@@ -142,17 +143,18 @@ test("MCP migrations extend published definitions, validate all rows, forbid sco
   const scope = catalog(url, collection);
   await assert.rejects(scope.call("keeper__migrate_domain", { collection }), /Unknown/);
   const save = async (draft) => call("commit", { draftId: draft.draftId });
+  const input = {
+    collection,
+    fields: {
+      title: "New",
+      gameKind: "base",
+      status: "Owned",
+      minPlayers: 2,
+      maxPlayers: 4,
+    },
+  };
   const game = await save(
-    await call("prepare", {
-      collection,
-      fields: {
-        title: "New",
-        gameKind: "base",
-        status: "Owned",
-        minPlayers: 2,
-        maxPlayers: 4,
-      },
-    }),
+    await call("prepare", explainFixture(input, await call("prepare", input))),
   );
   const startVersion = await call("migrate_domain", { collection });
   const definition = startVersion.definition;
@@ -212,15 +214,29 @@ test("Collective dimensions match each domain, count each item once per category
       acidity: 2,
       body: 3,
     },
-    { flavours: "Chocolate", fruit: 3 },
+    {
+      flavours: "Chocolate",
+      fruit: 3,
+      expectedChocolate: 4,
+      expectedFruit: 2,
+      expectedFloral: 0,
+      expectedNut: 1,
+      expectedSweetness: 3,
+      expectedAcidity: 3,
+      expectedBody: 4,
+    },
     {},
   ]);
   assert.deepEqual(coffees.distributions[0].entries, [
     { value: "chocolate", count: 2 },
     { value: "fruit", count: 1 },
   ]);
-  assert.equal(coffees.profiles[0].known, 1);
-  assert.equal(coffees.profiles[0].averages[1], 0);
+  const personal = coffees.profiles.find((p) => p.keys.includes("fruit"));
+  const estimate = coffees.profiles.find((p) => p.keys.includes("expectedFruit"));
+  assert.equal(personal.known, 1);
+  assert.equal(personal.averages[1], 0);
+  assert.equal(estimate.known, 1);
+  assert.equal(estimate.averages[1], 2);
   assert.equal(
     summarize("runs", types.runs, [
       { distanceKm: 2, movingSeconds: 660 },

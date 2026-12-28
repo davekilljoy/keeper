@@ -296,6 +296,45 @@ article {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.recordPreview {
+  position: relative;
+  width: 100%;
+}
+.recordPreview > .flavour.mini {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  width: clamp(40px, 5vw, 58px);
+  height: auto;
+  border-radius: 50%;
+  padding: 3px;
+  background: white;
+  box-shadow: 0 1px 6px #16254417;
+  pointer-events: none;
+}
+.list .recordPreview { flex: 0 0 74px; }
+.list .recordPreview > .mini { display: none; }
+.recordSummary {
+  font-size: 14px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.domainCover {
+  width: 100%;
+  min-width: 0;
+}
+.domainCover .ply-art {
+  overflow: hidden;
+}
+.domainCover .ply-art-zoomed {
+  overflow: auto;
+}
+.list .domainCover {
+  flex: 0 0 74px;
+}
 .caption strong {
   font-size: 22px;
   letter-spacing: -0.025em;

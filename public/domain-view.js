@@ -12,6 +12,19 @@ export function presentationFor(d, get) {
     context: byline,
     byline,
     summary: (i) => ui.summary && value(i, ui.summary),
+    thumbnailProfile(i) {
+      const axis = ui.detail.find((b) => b.kind === "radar");
+      if (!axis || !axis.fields.every((k) => Number.isFinite(i[k]))) return "";
+      return Ply.RadarChart({
+        label: axis.title,
+        labels: axis.fields.map((k) => columns[k].label),
+        values: axis.fields.map((k) => i[k]),
+        compact: true,
+        max: columns[axis.fields[0]].max,
+        color: "var(--ply-accent)",
+        className: "flavour mini",
+      }).outerHTML;
+    },
     searchSelection: true,
     facetCounts: true,
     facets: (rows) =>
@@ -105,6 +118,8 @@ export function presentationFor(d, get) {
                 )
                 .join("") +
               "</div>";
+        } else if (kind === "prose" && keys.length === 1 && columns[keys[0]].kind === "area") {
+          body = "<p>" + esc(i[keys[0]]) + "</p>";
         } else {
           body = "<dl>" + present.map((k) => line(k, kind === "prose")).join("") + "</dl>";
         }
@@ -128,10 +143,13 @@ export function presentationFor(d, get) {
         );
       if (!blocks.some(Boolean) && (addition || !(ui.artwork || d.stock || d.lookup)))
         return "";
+      const credit = i.hasArt && /^https:\/\//i.test(i.photoCredit || "")
+        ? '<a class="source" target="_blank" rel="noopener noreferrer" href="' + esc(i.photoCredit) + '">Photo source ↗</a>'
+        : "";
       return (
         '<div class="domainBody">' +
         ((ui.artwork || d.stock || d.lookup) && !addition
-          ? '<div class="domainArt">' + art(i) + photoInput + "</div>"
+          ? '<div class="domainArt">' + art(i, true) + photoInput + credit + "</div>"
           : "") +
         '<div class="domainBlocks">' +
         blocks.join("") +

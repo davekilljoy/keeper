@@ -15,6 +15,14 @@ export const examples = [
 ].map((id) =>
   JSON.parse(readFileSync(new URL("./examples/" + id + ".json", import.meta.url))),
 );
+// Only for synthetic test items with no external evidence.
+export function explainFixture(input, draft) {
+  const omissions = draft.enrichment.unresolved.map((target) => ({
+    target,
+    reason: "The fictional test fixture provides no evidence for " + target,
+  }));
+  return omissions.length ? { ...input, omissions } : input;
+}
 const registry = registryFor(examples);
 export const { types, domains } = registry;
 export const describe = (id, op) => contract(id, op, registry);

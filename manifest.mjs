@@ -1,4 +1,4 @@
-import { operations, domains, derivedFields, artworkSchema } from "./domains.mjs";
+import { operations, domains, derivedFields, artworkSchema, omissionsSchema } from "./domains.mjs";
 import { designInput, domainSchema } from "./public/domain.js";
 import { types } from "./public/model.js";
 const common = [
@@ -203,6 +203,7 @@ export function toolsFor(registry) {
         "target",
         "fields",
         "artwork",
+        "enrichment",
         "owner",
         "research",
         "suggest",
@@ -214,10 +215,11 @@ export function toolsFor(registry) {
     ),
     agentTool(
       "prepare",
-      "Preview a Keeper draft without changing the library. Call keeper__describe first. Send partial fields to discover gaps. Resolve candidates and research available facts yourself, then include useful guide text. Ask the user only for unresolved personal facts or identity. Ready means structurally valid. Fill verifiable gaps before committing. Omit unknowns. For updates and logs supply itemId and current revision. Returns an immutable draftId valid 15 minutes when ready.",
+      "Preview a Keeper draft without changing the library. Call keeper__describe first. Send partial fields to discover gaps. Resolve candidates and research available facts yourself, then include useful guide text. Ask the user only for unresolved personal facts or identity. Fill all enrichment targets or explain each unresolved target in omissions. Report saved gaps to the user. Never fabricate values. For updates and logs supply itemId and current revision. Returns an immutable draftId valid 15 minutes when ready.",
       {
         ...target,
         artwork: artworkSchema,
+        omissions: omissionsSchema,
         itemId: { type: "string", maxLength: 250 },
         revision: { type: "integer", minimum: 1 },
         bagId: { type: "string", maxLength: 250 },
@@ -236,6 +238,7 @@ export function toolsFor(registry) {
         "missing",
         "ask",
         "resolve",
+        "enrichment",
         "candidates",
         "research",
         "suggest",
@@ -261,6 +264,7 @@ export function toolsFor(registry) {
         "revision",
         "title",
         "readBack",
+        "enrichmentGaps",
         "replayed",
         "version",
         "effects",

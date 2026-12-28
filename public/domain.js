@@ -70,7 +70,14 @@ export const domainSchema = object(
       description: "JSON example for creating an item, containing only fields.",
     },
     capabilities: array(
-      choice("tastingVector", "tableFit", "plexLookup", "cardList", "pace", "stravaSplits"),
+      choice(
+        "tastingVector",
+        "tableFit",
+        "plexLookup",
+        "cardList",
+        "pace",
+        "stravaSplits",
+      ),
       6,
     ),
     bindings: array(object({ role: key, field: key }, ["role", "field"]), 40),
@@ -115,6 +122,23 @@ export const domainSchema = object(
         description: "The concrete question this overview should answer.",
       },
     }),
+    enrichment: {
+      ...object({
+        enabled: {
+          type: "boolean",
+          description:
+            "Defaults to true. Disable only for a deliberately sparse collection.",
+        },
+        optionalFields: array(key, 40),
+        artwork: {
+          type: "boolean",
+          description:
+            "Defaults to true where artwork is supported. False allows a missing image without explanation.",
+        },
+      }),
+      description:
+        "By default, fill or explain each research and suggest field and supported artwork. Exempt specific non-required field keys via optionalFields. Required values always remain mandatory.",
+    },
     guidance: array(text(500), 8),
     fields: array(field, 40),
     identity: array(key, 8, 1),
@@ -285,7 +309,7 @@ export const domainExample = {
 };
 const reserved = new Set(
   (
-    "id title type status itemId event date person tags favourite archived related rating notes metric hasArt photoCredit coverUrl created updated created_at updated_at revision " +
+    "id title type status itemId event date person tags favourite archived related rating notes metric hasArt enrichmentGaps photoCredit coverUrl created updated created_at updated_at revision " +
     "flavourScores gameKind expansionIds bag bags bagStatus strava mediaKey recorded paceSecondsPerKm " +
     "query limit offset minRating predominantFlavours collection operation fields draftId artwork scope filter mode submit reset action elements length constructor prototype"
   ).split(" "),
@@ -313,7 +337,10 @@ export function compileDomain(def, types) {
     !ui.pickStatus || (ui.pick && states.includes(ui.pickStatus)),
     "Choose a declared picker status.",
   );
-  check(!ui.rootsOnly || (ui.pick && def.hierarchy), "Picking roots requires a hierarchy.");
+  check(
+    !ui.rootsOnly || (ui.pick && def.hierarchy),
+    "Picking roots requires a hierarchy.",
+  );
   check(!def.stateLabel || states.length, "Provide states for the state label.");
   check(
     !activity?.onLog || states.includes(activity.onLog),
@@ -371,7 +398,10 @@ export function compileDomain(def, types) {
           (f.target === id || Object.hasOwn(types, f.target)),
         "Choose a registered target for item reference " + f.key,
       );
-      check(f.target !== id || !f.required, "A self reference must allow a first record.");
+      check(
+        f.target !== id || !f.required,
+        "A self reference must allow a first record.",
+      );
     } else check(!f.target && !f.inverse, "Only references have targets.");
     if (!fields.includes(f))
       check(!f.source || f.source === "owner", "Activity facts come from the owner.");

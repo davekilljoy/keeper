@@ -537,11 +537,14 @@ function empty(title, body, actions = "", d) {
     "</div>"
   );
 }
-function art(i) {
+function art(i, inspect = false) {
   const custom = presentations[i.type]?.art;
   if (custom) return custom(i, esc);
   const d = types[i.type],
     url = i.hasArt ? "./api/art/" + encodeURIComponent(i.id) : "";
+  if (url && d.definition.experience.artwork && !d.lookup) {
+    return `<div class="domainCover" data-ply-artwork data-image-fit="contain" data-ratio="1" ${inspect ? 'data-zoom-label="Zoom"' : ""} data-fallback="${esc(i.title)}"><img alt="${inspect ? esc(i.title) : ""}" loading="lazy" src="${url}"></div>`;
+  }
   return (
     '<div class="art ' +
     (d.stock
@@ -574,8 +577,10 @@ function card(i) {
   const custom = presentations[i.type]?.card;
   if (custom) return custom(i, { art, esc, icon });
   const d = types[i.type];
-  return `<article><button class="record" data-action="detail" data-id="${esc(i.id)}">${art(i)}
- <span class="caption"><small>${esc(byline(i) || d.label)}</small><strong>${esc(i.title)}</strong><span class="sub">${esc(i.status)}${i.rating ? " · ★ " + esc(i.rating) : ""}</span></span></button>
+  const profile = presentations[i.type]?.thumbnailProfile?.(i);
+  const summary = d.definition.experience.summary && presentations[i.type]?.summary?.(i);
+  return `<article><button class="record" data-action="detail" data-id="${esc(i.id)}">${profile ? '<div class="recordPreview">' + art(i) + profile + "</div>" : art(i)}
+ <span class="caption"><small>${esc(byline(i) || d.label)}</small><strong>${esc(i.title)}</strong>${summary ? '<span class="recordSummary">' + esc(summary) + "</span>" : ""}<span class="sub">${esc(i.status)}${i.rating ? " · ★ " + esc(i.rating) : ""}</span></span></button>
  <button class="heart" data-action="heart" data-id="${esc(i.id)}" aria-label="Favourite ${esc(i.title)}" aria-pressed="${!!i.favourite}">${icon("Heart", 17)}</button></article>`;
 }
 function eventRow(e) {
@@ -772,8 +777,9 @@ function renderDetail(i) {
         '<input type="file" id="photo" accept="image/jpeg,image/png,image/webp"></label>'
       : "";
   const details =
+    p.body(i, { art, info, btn, icon, esc, d, logs, photoInput }) +
     (d.stock
-      ? '<div class="line"><h3>' +
+      ? '<section class="tail"><div class="line"><h3>' +
         esc(d.stock.name + "s") +
         "</h3>" +
         btn("bag", "Add " + d.stock.name, "Plus") +
@@ -798,9 +804,8 @@ function renderDetail(i) {
               icon("Pencil", 15) +
               "</button>",
           )
-          .join("")
+          .join("") + "</section>"
       : "") +
-    p.body(i, { art, info, btn, icon, esc, d, logs, photoInput }) +
     (d.lookup && i.recorded ? info(i, [["recorded", "Recorded as watched"]]) : "");
   results.innerHTML = `<div class="entryPage page-${i.type}">
  <div class="pageBar"><button data-action="return">${icon("ArrowLeft", 17)}${esc(backLabel)}</button>

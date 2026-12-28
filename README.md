@@ -17,6 +17,8 @@ Keeper creates `.keeper-library/keeper.sqlite` in your OS home folder. Keep the 
 
 ## Connect an agent
 
+By default an agent must fill or explain each research field, suggested field and supported image before it can save. The collection schema can exempt individual fields or artwork, or disable this check. Keeper saves explanations with the item and clears them when the missing data arrives. See [enrichment on agent writes](DOMAINS.md#enrichment-on-agent-writes).
+
 Run `npm ci --omit=dev --ignore-scripts` once from this folder. Start the app as above. Keep the agent client on the same computer. No hosted account, model key, network proxy or separate HTTP MCP listener is required by Keeper.
 
 - `node local.mjs config` prints a standard stdio MCP configuration with absolute paths and read and preview access.

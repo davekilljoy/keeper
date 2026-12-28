@@ -54,6 +54,7 @@ export function edition(def, types) {
           "archived",
           "related",
           "hasArt",
+          "enrichmentGaps",
           "photoCredit",
           "rating",
           "tags",
@@ -125,6 +126,7 @@ export function edition(def, types) {
           "hasArt",
           "created_at",
           "updated_at",
+          "enrichmentGaps",
           "photoCredit",
           "bags",
           "strava",
@@ -166,7 +168,9 @@ export function edition(def, types) {
   const metric = [];
   if (has("pace")) {
     check(
-      ["runDate", "movingSeconds", "distanceKm"].every((k) => fields.get(key(k)).required),
+      ["runDate", "movingSeconds", "distanceKm"].every(
+        (k) => fields.get(key(k)).required,
+      ),
       "Pace requires date, time and distance on every item.",
     );
     d.defaults = () => ({ [key("runDate")]: today() });
@@ -186,7 +190,10 @@ export function edition(def, types) {
       players: integer(1000, "Number at the table."),
       maxMinutes: integer(50000, "Upper end of play time."),
       youngestAge: integer(100, "Youngest player."),
-      playStyle: { type: "string", enum: fields.get(key("playStyle"))?.options || styles },
+      playStyle: {
+        type: "string",
+        enum: fields.get(key("playStyle"))?.options || styles,
+      },
       complexity: {
         type: "string",
         enum: fields.get(key("complexity"))?.options || levels,
@@ -201,7 +208,9 @@ export function edition(def, types) {
             ? i.expansionIds.length +
               (i.expansionIds.length === 1 ? " expansion" : " expansions")
             : "",
-        i.minPlayers && i.maxPlayers ? i.minPlayers + "–" + i.maxPlayers + " players" : "",
+        i.minPlayers && i.maxPlayers
+          ? i.minPlayers + "–" + i.maxPlayers + " players"
+          : "",
         playTime(i),
       ]
         .filter(Boolean)
@@ -212,9 +221,37 @@ export function edition(def, types) {
     guide.extra.push("flavourScores", "predominantFlavours");
     Object.assign(guide.filters, whiskyFilterProperties);
     const options = fields.get(key("whiskyType"))?.options;
-    if (options) guide.filters.whiskyType = { ...guide.filters.whiskyType, enum: options };
-    guide.owner = guide.owner.filter((k) => k !== key("profile"));
+    if (options)
+      guide.filters.whiskyType = { ...guide.filters.whiskyType, enum: options };
+    // The wire contract accepts structured scores instead of the stored string.
+    for (const group of ["research", "suggest", "owner"])
+      guide[group] = guide[group].map((k) =>
+        k === key("profile") ? "flavourScores" : k,
+      );
   }
+  const policy = def.enrichment || {};
+  const optional = policy.optionalFields || [];
+  for (const name of optional) {
+    const f = fields.get(name);
+    check(
+      f && !f.required && ["research", "suggest"].includes(f.source),
+      "Only non-required research or suggest fields can be exempted: " + name,
+    );
+  }
+  check(!policy.artwork || d.photoLabel, "Enable artwork in the experience first.");
+  const enabled = policy.enabled !== false;
+  // Map the agent's input path to the persisted field for validation and renames.
+  d.enrichmentTargets = new Map();
+  if (enabled) {
+    for (const name of [...guide.research, ...guide.suggest]) {
+      const stored = name === "flavourScores" ? key("profile") : name;
+      if (!optional.includes(stored) && !d.required.includes(stored))
+        d.enrichmentTargets.set("fields." + name, stored);
+    }
+    if (d.photoLabel && policy.artwork !== false)
+      d.enrichmentTargets.set("artwork", null);
+  }
+  guide.enrichment = { enabled, targets: [...d.enrichmentTargets.keys()] };
   if (metric.length)
     d.metric = (i) =>
       metric
