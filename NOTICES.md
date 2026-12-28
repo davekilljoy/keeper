@@ -1,6 +1,6 @@
 # Distribution notes
 
-Keeper and the bundled Ply UI build are published for review. The author has not selected a software license for these components. Please contact the author about reuse or redistribution. Third-party components retain their own license terms.
+Keeper and [Ply UI](https://github.com/davekilljoy/plyui/tree/v0.3.4) are each available under the [MIT license](LICENSE), copyright (c) 2026 davekilljoy. The same copyright and license text covers both projects. Third-party components retain their own terms.
 
 - Ply UI 0.3.4 supplies public/vendor/ply.global.js and public/vendor/styles.css.
 - Lucide icon attribution and ISC and MIT terms are in public/vendor/icons-license.txt.
