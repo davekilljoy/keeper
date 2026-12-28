@@ -2,7 +2,7 @@
 
 Keeper is a local collection manager with a browser interface and its own Model Context Protocol (MCP) server. An agent can model a collection, preview how it will look, and save it to SQLite. The browser and MCP use the same definitions to validate records and calculate summaries.
 
-**Local release candidate 0.4.0 RC 1** · [Collection design and migrations](DOMAINS.md) · [Examples](examples/) · [MIT license](LICENSE) · [Third-party notices](NOTICES.md)
+**Local release candidate 0.4.0 RC 2** · [Collection design and migrations](DOMAINS.md) · [Examples](examples/) · [MIT license](LICENSE) · [Third-party notices](NOTICES.md)
 
 A new library contains zero collections. Every collection is a versioned definition in your database. Create one with a local MCP agent or install an optional JSON example.
 
@@ -71,4 +71,4 @@ Developers can run `npm ci --ignore-scripts`, `npm test`, `npx playwright instal
 
 ## UI dependency
 
-Keeper ships the JavaScript and CSS from [Ply UI v0.3.4](https://github.com/davekilljoy/plyui/releases/tag/v0.3.4). These files work offline. To upgrade, copy the two release assets into public/vendor, check the license notices, update the version and SHA-256 values in ply.test.mjs, then run the tests and browser checks above.
+Keeper bundles the JavaScript and CSS from [Ply UI v0.3.5](https://github.com/davekilljoy/plyui/releases/tag/v0.3.5). These files work offline. To upgrade, copy the two release assets into public/vendor, check the license notices, update the version and SHA-256 values in ply.test.mjs, then run the tests and browser checks above.

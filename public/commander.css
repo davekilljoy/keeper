@@ -396,9 +396,6 @@
 .cardReader .readerImage {
   min-width: 0;
 }
-.cardReader .ply-zoom-toggle {
-  min-width: 92px;
-}
 .toDeck {
   min-width: 0;
   flex-shrink: 1;
@@ -418,7 +415,7 @@
     gap: 26px;
   }
   .readerImage {
-    width: min(100%, 360px);
+    width: min(100%, 360px, max(220px, calc((100dvh - 164px) * 488 / 680)));
     justify-self: center;
   }
   .faceGrid {

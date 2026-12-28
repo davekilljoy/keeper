@@ -1830,38 +1830,59 @@ void main(){
   }
 
   // dist/artwork-zoom.js
-  function bindArtworkZoom(root, trigger) {
+  function bindArtworkZoom(root, label) {
     const frame2 = root.querySelector(".ply-art");
     const img = frame2?.querySelector("img");
-    trigger.disabled = true;
-    trigger.setAttribute("aria-pressed", "false");
     if (!frame2 || !img)
       return;
     const life = new AbortController();
     const opts = { signal: life.signal };
     let active2 = false;
-    function zoom(on, x = 0.5, y = 0.5) {
+    const zoom = (on, x = 0.5, y = 0.5) => {
       active2 = on;
       frame2.classList.toggle("ply-art-zoomed", on);
-      trigger.setAttribute("aria-pressed", String(on));
+      frame2.setAttribute("aria-pressed", String(on));
       frame2.scrollLeft = on ? (frame2.scrollWidth - frame2.clientWidth) * x : 0;
       frame2.scrollTop = on ? (frame2.scrollHeight - frame2.clientHeight) * y : 0;
-    }
-    const reset = () => {
-      zoom(false);
-      trigger.disabled = !img.complete || !img.naturalWidth;
-      frame2.classList.toggle("ply-art-inspect", !trigger.disabled);
     };
-    trigger.addEventListener("click", () => zoom(!active2), opts);
-    img.addEventListener("click", (e) => {
-      if (trigger.disabled)
+    const clear = () => {
+      zoom(false);
+      frame2.classList.remove("ply-art-inspect");
+      for (const name of ["role", "tabindex", "aria-pressed", "aria-label"])
+        frame2.removeAttribute(name);
+    };
+    const reset = () => {
+      clear();
+      if (!img.complete || !img.naturalWidth)
         return;
+      frame2.setAttribute("role", "button");
+      frame2.setAttribute("aria-label", [label, img.alt].filter(Boolean).join(" "));
+      frame2.setAttribute("aria-pressed", "false");
+      frame2.tabIndex = 0;
+      frame2.classList.add("ply-art-inspect");
+    };
+    frame2.addEventListener("click", (e) => {
+      if (!frame2.classList.contains("ply-art-inspect"))
+        return;
+      if (!e.detail)
+        return zoom(!active2);
       const r = frame2.getBoundingClientRect();
       zoom(!active2, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
-      trigger.focus({ preventScroll: true });
+      frame2.focus({ preventScroll: true });
     }, opts);
-    root.addEventListener("keydown", (e) => {
-      if (!active2 || e.altKey || e.metaKey || e.ctrlKey)
+    frame2.addEventListener("keydown", (e) => {
+      if (e.altKey || e.metaKey || e.ctrlKey)
+        return;
+      if (!frame2.classList.contains("ply-art-inspect"))
+        return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!e.repeat)
+          zoom(!active2);
+        return;
+      }
+      if (!active2)
         return;
       const dir = {
         ArrowLeft: [-1, 0],
@@ -1882,13 +1903,12 @@ void main(){
     img.addEventListener("load", reset, opts);
     img.addEventListener("error", reset, opts);
     const observer = new MutationObserver(reset);
-    observer.observe(img, { attributeFilter: ["src", "srcset"] });
+    observer.observe(img, { attributeFilter: ["src", "srcset", "alt"] });
     reset();
     return () => {
       observer.disconnect();
       life.abort();
-      zoom(false);
-      frame2.classList.remove("ply-art-inspect");
+      clear();
     };
   }
 
@@ -3505,12 +3525,7 @@ void main(){
       const label = el.dataset.zoomLabel;
       let stopZoom;
       if (label && !el.querySelector(".ply-artwork-open")) {
-        const toggle = document.createElement("button");
-        toggle.type = "button";
-        toggle.className = "ply-btn ply-zoom-toggle";
-        toggle.textContent = label;
-        fig.append(toggle);
-        stopZoom = bindArtworkZoom(el, toggle);
+        stopZoom = bindArtworkZoom(el, label);
       }
       return () => {
         stopZoom?.();
